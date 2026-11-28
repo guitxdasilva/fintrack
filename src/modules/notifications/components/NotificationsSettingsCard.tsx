@@ -39,7 +39,7 @@ export function NotificationsSettingsCard() {
           <div>
             <CardTitle>Notificações no celular</CardTitle>
             <CardDescription>
-              Alertas ao chegar a 80% e 100% de um orçamento, e resumo da semana no domingo
+              Alertas ao chegar a 50%, 80% e 100% de um orçamento, e resumo da semana no domingo
             </CardDescription>
           </div>
         </div>

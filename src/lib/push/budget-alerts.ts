@@ -6,7 +6,7 @@ import { prisma } from "../prisma";
 import { formatCurrency } from "../utils";
 import { sendPush, type PushMessage } from "./send";
 
-export const THRESHOLDS = [80, 100] as const;
+export const THRESHOLDS = [50, 80, 100] as const;
 
 const MONTHS = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -22,7 +22,7 @@ export interface PendingAlert {
   usage: BudgetUsage;
   /** Highest threshold newly reached: the one to notify */
   threshold: number;
-  /** Every newly reached threshold, to record (80 is skipped once 100 is sent) */
+  /** Every newly reached threshold, to record (lower ones are skipped once a higher one is sent) */
   reached: number[];
 }
 
@@ -68,8 +68,9 @@ export function budgetAlertMessage(
   }
 
   const left = roundMoney(usage.budget - usage.spent);
+  const mark = threshold >= 80 ? "⚠️" : "🟡";
   return {
-    title: `⚠️ ${icon}${usage.categoryName} chegou a ${usage.percentage}% do orçamento`,
+    title: `${mark} ${icon}${usage.categoryName} chegou a ${usage.percentage}% do orçamento`,
     body: `${spentOf} ${when}. Restam ${formatCurrency(left)}.`,
     url,
     tag,
@@ -77,7 +78,7 @@ export function budgetAlertMessage(
 }
 
 /**
- * Notifies budgets that crossed 80% or 100% in the current month or the
+ * Notifies budgets that crossed 50%, 80% or 100% in the current month or the
  * next one (credit card purchases land on the next invoice). Each threshold
  * is sent once per category and month.
  */
