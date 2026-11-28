@@ -80,6 +80,14 @@ export async function PUT(
     const scope: SeriesScope = existing.installmentGroupId ? result.data.scope : "this";
 
     const data: Record<string, unknown> = {};
+    // Editing in the app counts as reviewing (rows created from WhatsApp)
+    data.needsReview = false;
+    if (existing.needsReview && existing.installmentGroupId) {
+      await prisma.transaction.updateMany({
+        where: { userId: existing.userId, installmentGroupId: existing.installmentGroupId },
+        data: { needsReview: false },
+      });
+    }
     if (result.data.amount !== undefined) data.amount = result.data.amount;
     if (result.data.type !== undefined) data.type = result.data.type;
     if (result.data.description !== undefined)

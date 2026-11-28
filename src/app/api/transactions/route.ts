@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { getCreditCardMonthOffset } from "@/lib/invoice";
 import { dayRange, isDateOnlyString, monthRange, parseDateOnly } from "@/lib/dates";
-import { scheduleDate, splitInstallments } from "@/lib/transactions/schedule";
+import { buildTransactionRows } from "@/lib/transactions/build";
 
 const createTransactionSchema = z.object({
   amount: z.number().positive("Valor deve ser positivo"),
@@ -193,93 +192,42 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const baseDate = parseDateOnly(date);
+    const { kind, rows } = buildTransactionRows(
+      session.user.id,
+      {
+        amount,
+        type,
+        description,
+        date: parseDateOnly(date),
+        categoryId,
+        paymentType,
+        cardId,
+        cardType,
+        installments,
+        isFixed,
+        fixedMonths,
+      },
+      card
+    );
 
-    let creditMonthOffset = 0;
-    if (cardType === "CREDIT" && card?.closingDayType && card?.closingDayValue) {
-      creditMonthOffset = getCreditCardMonthOffset(
-        baseDate,
-        card.closingDayType,
-        card.closingDayValue
-      );
-    }
-
-    if (type === "EXPENSE" && installments && installments >= 2) {
-      const amounts = splitInstallments(amount, installments);
-      const groupId = globalThis.crypto.randomUUID();
-
-      const data = amounts.map((installmentAmount, i) => {
-        return {
-          amount: installmentAmount,
-          type: type as "INCOME" | "EXPENSE",
-          description: `${description} (${i + 1}/${installments})`,
-          date: scheduleDate(baseDate, i, creditMonthOffset),
-          purchaseDate: creditMonthOffset > 0 ? baseDate : null,
-          userId: session.user!.id!,
-          categoryId,
-          paymentType: paymentType || null,
-          cardId: cardId || null,
-          cardType: cardType || null,
-          installments,
-          currentInstallment: i + 1,
-          installmentGroupId: groupId,
-          isFixed: isFixed || false,
-        };
-      });
-
-      const created = await prisma.transaction.createMany({ data });
-
+    if (kind === "installments") {
+      const created = await prisma.transaction.createMany({ data: rows });
       return NextResponse.json(
         { message: `${created.count} parcelas criadas com sucesso`, count: created.count },
         { status: 201 }
       );
     }
 
-    if (isFixed && fixedMonths && fixedMonths >= 2) {
-      const groupId = globalThis.crypto.randomUUID();
-
-      const data = Array.from({ length: fixedMonths }, (_, i) => {
-        return {
-          amount,
-          type: type as "INCOME" | "EXPENSE",
-          description,
-          date: scheduleDate(baseDate, i),
-          userId: session.user!.id!,
-          categoryId,
-          paymentType: null as string | null,
-          cardId: null as string | null,
-          cardType: null as string | null,
-          installments: fixedMonths,
-          currentInstallment: i + 1,
-          installmentGroupId: groupId,
-          isFixed: true,
-        };
-      });
-
-      const created = await prisma.transaction.createMany({ data });
-
+    if (kind === "fixed") {
+      const created = await prisma.transaction.createMany({ data: rows });
       return NextResponse.json(
         { message: `${type === "INCOME" ? "Receita" : "Despesa"} fixa criada para ${created.count} meses`, count: created.count },
         { status: 201 }
       );
     }
 
-    const transactionDate = scheduleDate(baseDate, 0, creditMonthOffset);
-
     const transaction = await prisma.transaction.create({
-      data: {
-        amount,
-        type,
-        description,
-        date: transactionDate,
-        purchaseDate: creditMonthOffset > 0 ? baseDate : null,
-        userId: session.user.id,
-        categoryId,
-        paymentType: paymentType || null,
-        cardId: cardId || null,
-        cardType: cardType || null,
-        isFixed: isFixed || false,
-      },
+      data: rows[0],
       include: { category: true, card: true },
     });
 

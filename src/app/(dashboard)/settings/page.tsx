@@ -32,6 +32,7 @@ import {
   DialogTrigger,
 } from "@/common/components/ui/dialog";
 import { BalanceSettingsCard } from "@/modules/balance/components/BalanceSettingsCard";
+import { WhatsappSettingsCard } from "@/modules/whatsapp/components/WhatsappSettingsCard";
 
 const profileSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório").max(100, "Nome muito longo"),
@@ -275,6 +276,8 @@ export default function SettingsPage() {
       </Card>
 
       <BalanceSettingsCard />
+
+      <WhatsappSettingsCard />
 
       {/* Password Section */}
       <Card className="transition-all duration-200 hover:shadow-md">

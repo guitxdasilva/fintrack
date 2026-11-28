@@ -37,6 +37,7 @@ import { ALL_CARDS, CardsView } from "@/modules/transactions/components/views/Ca
 import { FixedView } from "@/modules/transactions/components/views/FixedView";
 import { OthersView } from "@/modules/transactions/components/views/OthersView";
 import { RecurringSuggestions } from "@/modules/recurrence/components/RecurringSuggestions";
+import { WhatsappReview } from "@/modules/whatsapp/components/WhatsappReview";
 import type { Transaction, TransactionType } from "@/types";
 
 const VIEWS = [
@@ -162,6 +163,7 @@ function TransactionsPageContent() {
         </div>
       </div>
 
+      <WhatsappReview onEdit={openEdit} onNew={(type) => openNew(type)} />
       <RecurringSuggestions variant="banner" />
 
       <Tabs value={view} onValueChange={(value) => setUrl({ view: value === "all" ? null : value })}>

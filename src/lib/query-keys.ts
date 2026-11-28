@@ -14,6 +14,8 @@ export const queryKeys = {
   goals: ["goals"] as const,
   balance: ["balance"] as const,
   recurrences: ["recurrences"] as const,
+  whatsappSettings: ["whatsapp", "settings"] as const,
+  whatsappReview: ["whatsapp", "review"] as const,
   projection: (month: number, year: number, months: number, estimates: boolean) =>
     ["projection", month, year, months, estimates] as const,
 };
@@ -21,7 +23,7 @@ export const queryKeys = {
 /** Every query derived from transactions (lists, totals, invoices, budgets). */
 export function invalidateFinancialData(queryClient: QueryClient) {
   return Promise.all(
-    ["transactions", "dashboard", "budget", "invoice", "projection", "balance", "recurrences"].map((key) =>
+    ["transactions", "dashboard", "budget", "invoice", "projection", "balance", "recurrences", "whatsapp"].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key] })
     )
   );

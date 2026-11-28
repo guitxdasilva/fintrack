@@ -18,6 +18,10 @@ model User {
   /// Transactions on or after that date move it; earlier ones are already in it.
   initialBalance     Float     @default(0)
   initialBalanceDate DateTime?
+  /// WhatsApp number the user sends quick entries from, as typed (digits only).
+  whatsappPhone String?
+  /// Canonical form of `whatsappPhone` used for lookups (see lib/whatsapp/phone.ts).
+  whatsappKey   String?   @unique
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -29,6 +33,7 @@ model User {
   passwordResets PasswordResetToken[]
   feedbacks      Feedback[]
   recurrenceDismissals RecurrenceDismissal[]
+  whatsappMessages     WhatsappMessage[]
 }
 
 model Account {
@@ -85,6 +90,11 @@ model Transaction {
   refundOfId         String?
   refundOf           Transaction?  @relation("Refunds", fields: [refundOfId], references: [id], onDelete: Cascade)
   refunds            Transaction[] @relation("Refunds")
+
+  /// Where the row came from: null (app) or "WHATSAPP".
+  source             String?
+  /// Created automatically (e.g. from WhatsApp) and not yet checked by the user.
+  needsReview        Boolean       @default(false)
 
   @@index([userId])
   @@index([date])
@@ -191,4 +201,23 @@ model RecurrenceDismissal {
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, type, key])
+}
+
+/// A text message received from the user's WhatsApp. Also deduplicates
+/// webhook retries (Meta may deliver the same message more than once).
+model WhatsappMessage {
+  id            String   @id @default(cuid())
+  /// Meta's message id ("wamid...")
+  waMessageId   String   @unique
+  text          String
+  /// SAVED (became transactions), UNPARSED (needs the user) or DISMISSED
+  status        String
+  /// installmentGroupId or transaction id of what was created, for "desfazer"
+  createdRef    String?
+  createdAt     DateTime @default(now())
+
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
 }
