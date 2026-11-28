@@ -27,14 +27,42 @@ export function vapidPublicKey(): string | null {
 }
 
 /**
- * Sends to every device of the user. Devices the push service no longer
- * knows (app uninstalled, permission revoked) are removed. Returns how many
- * devices accepted the message.
+ * Which devices get a message: each device opts in or out of budget alerts,
+ * the weekly summary and WhatsApp confirmations; a WhatsApp confirmation only
+ * goes to the devices of whoever sent the message. A test goes to all.
  */
-export async function sendPush(userId: string, message: PushMessage): Promise<number> {
+export type PushAudience =
+  | { kind: "budget" }
+  | { kind: "weekly" }
+  | { kind: "whatsapp"; whatsappPhoneId: string }
+  | { kind: "test" };
+
+function deviceFilter(audience: PushAudience) {
+  switch (audience.kind) {
+    case "budget":
+      return { notifyBudget: true };
+    case "weekly":
+      return { notifyWeekly: true };
+    case "whatsapp":
+      return { notifyWhatsapp: true, whatsappPhoneId: audience.whatsappPhoneId };
+    case "test":
+      return {};
+  }
+}
+
+/**
+ * Sends to the user's devices in `audience`. Devices the push service no
+ * longer knows (app uninstalled, permission revoked) are removed. Returns how
+ * many devices accepted the message.
+ */
+export async function sendPush(
+  userId: string,
+  message: PushMessage,
+  audience: PushAudience
+): Promise<number> {
   if (!configure()) return 0;
 
-  const devices = await prisma.pushDevice.findMany({ where: { userId } });
+  const devices = await prisma.pushDevice.findMany({ where: { userId, ...deviceFilter(audience) } });
   const payload = JSON.stringify(message);
 
   const results = await Promise.all(

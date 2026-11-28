@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { vapidPublicKey } from "@/lib/push/send";
+import { formatPhone } from "@/lib/whatsapp/phone";
 
 const subscribeSchema = z.object({
   subscription: z.object({
@@ -20,13 +21,36 @@ export async function GET() {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
 
-    const devices = await prisma.pushDevice.findMany({
-      where: { userId: session.user.id },
-      select: { id: true, endpoint: true, label: true, createdAt: true },
-      orderBy: { createdAt: "asc" },
-    });
+    const [devices, phones] = await Promise.all([
+      prisma.pushDevice.findMany({
+        where: { userId: session.user.id },
+        select: {
+          id: true,
+          endpoint: true,
+          label: true,
+          createdAt: true,
+          notifyBudget: true,
+          notifyWeekly: true,
+          notifyWhatsapp: true,
+          whatsappPhoneId: true,
+        },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.whatsappPhone.findMany({
+        where: { userId: session.user.id },
+        select: { id: true, label: true, phone: true },
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
 
-    return NextResponse.json({ data: { publicKey: vapidPublicKey(), devices } });
+    return NextResponse.json({
+      data: {
+        publicKey: vapidPublicKey(),
+        devices,
+        // People who can own a device (for WhatsApp confirmations)
+        people: phones.map((p) => ({ id: p.id, name: p.label || formatPhone(p.phone) })),
+      },
+    });
   } catch {
     return NextResponse.json({ error: "Erro ao buscar notificações" }, { status: 500 });
   }
@@ -67,6 +91,50 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Notificações ativadas" }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Erro ao ativar notificações" }, { status: 500 });
+  }
+}
+
+const preferencesSchema = z.object({
+  id: z.string().min(1),
+  /** WhatsApp number of the person who uses the device; null for nobody */
+  whatsappPhoneId: z.string().min(1).nullable().optional(),
+  notifyBudget: z.boolean().optional(),
+  notifyWeekly: z.boolean().optional(),
+  notifyWhatsapp: z.boolean().optional(),
+});
+
+/** Updates what a device receives and whose it is. */
+export async function PATCH(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+    }
+    const userId = session.user.id;
+
+    const result = preferencesSchema.safeParse(await request.json());
+    if (!result.success) {
+      return NextResponse.json({ error: "Preferências inválidas" }, { status: 400 });
+    }
+    const { id, ...changes } = result.data;
+
+    if (changes.whatsappPhoneId) {
+      const phone = await prisma.whatsappPhone.findFirst({
+        where: { id: changes.whatsappPhoneId, userId },
+        select: { id: true },
+      });
+      if (!phone) {
+        return NextResponse.json({ error: "Número não encontrado" }, { status: 404 });
+      }
+    }
+
+    const updated = await prisma.pushDevice.updateMany({ where: { id, userId }, data: changes });
+    if (updated.count === 0) {
+      return NextResponse.json({ error: "Aparelho não encontrado" }, { status: 404 });
+    }
+    return NextResponse.json({ message: "Preferências salvas" });
+  } catch {
+    return NextResponse.json({ error: "Erro ao salvar preferências" }, { status: 500 });
   }
 }
 

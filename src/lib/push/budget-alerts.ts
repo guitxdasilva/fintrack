@@ -83,7 +83,7 @@ export function budgetAlertMessage(
  * is sent once per category and month.
  */
 export async function checkBudgetAlerts(userId: string): Promise<number> {
-  const devices = await prisma.pushDevice.count({ where: { userId } });
+  const devices = await prisma.pushDevice.count({ where: { userId, notifyBudget: true } });
   if (devices === 0) return 0;
 
   const today = todayInBrazil();
@@ -113,7 +113,7 @@ export async function checkBudgetAlerts(userId: string): Promise<number> {
         skipDuplicates: true,
       });
       if (created.count === 0) continue;
-      await sendPush(userId, budgetAlertMessage(alert, key, i === 0));
+      await sendPush(userId, budgetAlertMessage(alert, key, i === 0), { kind: "budget" });
       sent++;
     }
   }

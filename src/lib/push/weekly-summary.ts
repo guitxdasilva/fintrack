@@ -56,7 +56,11 @@ async function spentLastWeek(userId: string, today: Date): Promise<number> {
 /** Sends the weekly summary to every account with a device. Returns accounts notified. */
 export async function sendWeeklySummaries(): Promise<number> {
   const today = todayInBrazil();
-  const users = await prisma.pushDevice.findMany({ distinct: ["userId"], select: { userId: true } });
+  const users = await prisma.pushDevice.findMany({
+    where: { notifyWeekly: true },
+    distinct: ["userId"],
+    select: { userId: true },
+  });
 
   let notified = 0;
   for (const { userId } of users) {
@@ -64,7 +68,7 @@ export async function sendWeeklySummaries(): Promise<number> {
       spentLastWeek(userId, today),
       budgetUsage(userId, today.getUTCFullYear(), today.getUTCMonth()),
     ]);
-    if ((await sendPush(userId, weeklySummaryMessage(weekSpent, budgets))) > 0) notified++;
+    if ((await sendPush(userId, weeklySummaryMessage(weekSpent, budgets), { kind: "weekly" })) > 0) notified++;
   }
   return notified;
 }

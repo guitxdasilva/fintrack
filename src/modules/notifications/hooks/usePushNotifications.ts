@@ -9,7 +9,16 @@ export interface PushDevice {
   endpoint: string;
   label: string | null;
   createdAt: string;
+  notifyBudget: boolean;
+  notifyWeekly: boolean;
+  notifyWhatsapp: boolean;
+  /** WhatsApp number of whoever uses the device */
+  whatsappPhoneId: string | null;
 }
+
+export type DevicePreferences = Partial<
+  Pick<PushDevice, "notifyBudget" | "notifyWeekly" | "notifyWhatsapp" | "whatsappPhoneId">
+>;
 
 const QUERY_KEY = ["push"] as const;
 
@@ -97,7 +106,9 @@ export function usePushNotifications() {
   const query = useQuery({
     queryKey: QUERY_KEY,
     queryFn: () =>
-      apiFetch<{ data: { publicKey: string | null; devices: PushDevice[] } }>("/api/push").then((r) => r.data),
+      apiFetch<{
+        data: { publicKey: string | null; devices: PushDevice[]; people: { id: string; name: string }[] };
+      }>("/api/push").then((r) => r.data),
   });
 
   useEffect(() => {
@@ -166,6 +177,18 @@ export function usePushNotifications() {
     onSuccess: refresh,
   });
 
+  const updateDevice = useMutation({
+    mutationFn: ({ id, ...changes }: DevicePreferences & { id: string }) =>
+      apiFetch("/api/push", { method: "PATCH", body: { id, ...changes } }),
+    // Show the change right away; refetch settles it
+    onMutate: ({ id, ...changes }) => {
+      queryClient.setQueryData<typeof query.data>(QUERY_KEY, (old) =>
+        old && { ...old, devices: old.devices.map((d) => (d.id === id ? { ...d, ...changes } : d)) }
+      );
+    },
+    onSettled: refresh,
+  });
+
   const test = useMutation({
     mutationFn: () => apiFetch<{ data: { sent: number } }>("/api/push/test", { method: "POST" }),
   });
@@ -187,11 +210,13 @@ export function usePushNotifications() {
     enabledHere,
     endpoint,
     devices,
+    people: query.data?.people ?? [],
     isLoading: query.isLoading,
     serverReady: !!query.data?.publicKey,
     enable,
     disable,
     removeDevice,
+    updateDevice,
     test,
     canInstall: !!installEvent,
     installed,

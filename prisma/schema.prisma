@@ -242,6 +242,7 @@ model WhatsappPhone {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   messages  WhatsappMessage[]
+  devices   PushDevice[]
 
   @@index([userId])
 }
@@ -256,8 +257,17 @@ model PushDevice {
   label     String?
   createdAt DateTime @default(now())
 
+  /// What this device wants to receive
+  notifyBudget   Boolean @default(true)
+  notifyWeekly   Boolean @default(true)
+  notifyWhatsapp Boolean @default(true)
+
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Whose device it is: WhatsApp confirmations go only to the sender's devices
+  whatsappPhoneId String?
+  whatsappPhone   WhatsappPhone? @relation(fields: [whatsappPhoneId], references: [id], onDelete: SetNull)
 
   @@index([userId])
 }

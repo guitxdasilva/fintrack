@@ -6,8 +6,19 @@ import { ruleBasedParser, type QuickEntryParser } from "../quick-entry/parse";
 import { buildTransactionRows } from "../transactions/build";
 import type { Category } from "@/types";
 import { checkBudgetAlertsLater } from "../push/budget-alerts";
+import { sendPush, type PushMessage } from "../push/send";
+import { roundMoney } from "../money";
+import { stripInstallmentSuffix } from "../transactions/series";
 import { markAsRead, sendText } from "./client";
-import { HELP_TEXT, savedReply, unparsedReply } from "./messages";
+import {
+  HELP_PUSH,
+  HELP_TEXT,
+  savedPush,
+  savedReply,
+  undonePush,
+  unparsedPush,
+  unparsedReply,
+} from "./messages";
 import { phoneKey } from "./phone";
 import type { IncomingText } from "./webhook";
 
@@ -85,7 +96,9 @@ async function pickCategory(
   return { category, description };
 }
 
-async function undoLast(userId: string): Promise<HandleOutcome> {
+async function undoLast(
+  userId: string
+): Promise<{ outcome: HandleOutcome; undone: { description: string; amount: number } | null }> {
   const last = await prisma.whatsappMessage.findFirst({
     where: {
       userId,
@@ -95,22 +108,30 @@ async function undoLast(userId: string): Promise<HandleOutcome> {
     },
     orderBy: { createdAt: "desc" },
   });
-  if (!last?.createdRef) return "nothing-to-undo";
+  if (!last?.createdRef) return { outcome: "nothing-to-undo", undone: null };
 
   const ref = last.createdRef;
+  const where = { userId, source: "WHATSAPP", OR: [{ id: ref }, { installmentGroupId: ref }] };
+  const rows = await prisma.transaction.findMany({
+    where,
+    select: { description: true, amount: true },
+    orderBy: { currentInstallment: "asc" },
+  });
   await prisma.$transaction([
-    prisma.transaction.deleteMany({
-      where: { userId, source: "WHATSAPP", OR: [{ id: ref }, { installmentGroupId: ref }] },
-    }),
+    prisma.transaction.deleteMany({ where }),
     prisma.whatsappMessage.update({ where: { id: last.id }, data: { status: "UNDONE" } }),
   ]);
-  return "undone";
+  const undone = rows.length
+    ? { description: stripInstallmentSuffix(rows[0].description), amount: roundMoney(rows.reduce((sum, r) => sum + r.amount, 0)) }
+    : null;
+  return { outcome: "undone", undone };
 }
 
 /**
  * Handles one text message from the webhook. Messages from numbers that are
  * not linked to an account are ignored without a reply. "desfazer" undoes the
- * account's last entry, whichever of its numbers sent it.
+ * account's last entry, whichever of its numbers sent it. Answers go to the
+ * sender on WhatsApp and as a push on the devices linked to their number.
  */
 export async function handleIncomingText(
   message: IncomingText,
@@ -134,19 +155,28 @@ export async function handleIncomingText(
     throw error;
   }
 
-  const reply = (text: string) => sendText(message.from, text);
+  // Answer on WhatsApp (Meta may refuse some countries) and on the sender's
+  // devices through the app
+  const reply = (text: string, push: PushMessage) =>
+    Promise.all([
+      sendText(message.from, text),
+      sendPush(userId, push, { kind: "whatsapp", whatsappPhoneId: phone.id }),
+    ]);
   const command = fold(message.text);
 
   if (["desfazer", "apagar", "cancelar"].includes(command)) {
-    const outcome = await undoLast(userId);
+    const { outcome, undone } = await undoLast(userId);
     await prisma.whatsappMessage.update({ where: { id: record.id }, data: { status: "COMMAND" } });
-    await reply(outcome === "undone" ? "🗑️ Último lançamento apagado." : "Não há lançamento recente para desfazer.");
+    await reply(
+      undone ? "🗑️ Último lançamento apagado." : "Não há lançamento recente para desfazer.",
+      undonePush(undone)
+    );
     return outcome;
   }
 
   if (["ajuda", "help", "oi", "ola", "menu"].includes(command)) {
     await prisma.whatsappMessage.update({ where: { id: record.id }, data: { status: "COMMAND" } });
-    await reply(HELP_TEXT);
+    await reply(HELP_TEXT, HELP_PUSH);
     return "help";
   }
 
@@ -157,7 +187,7 @@ export async function handleIncomingText(
 
   const markUnparsed = async (error: string): Promise<HandleOutcome> => {
     await prisma.whatsappMessage.update({ where: { id: record.id }, data: { status: "UNPARSED" } });
-    await reply(unparsedReply(error));
+    await reply(unparsedReply(error), unparsedPush(message.text, error));
     return "unparsed";
   };
 
@@ -207,7 +237,10 @@ export async function handleIncomingText(
   checkBudgetAlertsLater(userId);
 
   await Promise.all([
-    reply(savedReply(entry, card?.name ?? null, category.name)),
+    reply(
+      savedReply(entry, card?.name ?? null, category.name),
+      savedPush(entry, card?.name ?? null, category.name)
+    ),
     markAsRead(message.id),
   ]);
   return "saved";

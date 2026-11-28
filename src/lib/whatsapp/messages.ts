@@ -1,6 +1,7 @@
 import { roundMoney } from "../money";
 import type { QuickEntry } from "../quick-entry/parse";
 import { formatCurrency } from "../utils";
+import type { PushMessage } from "../push/send";
 
 const PAYMENT_LABELS: Record<string, string> = {
   CASH: "Dinheiro",
@@ -23,12 +24,15 @@ export function paymentLabel(entry: Pick<QuickEntry, "paymentType" | "cardType">
   return entry.paymentType ? PAYMENT_LABELS[entry.paymentType] : null;
 }
 
+function valueLabel(entry: QuickEntry): string {
+  return entry.installments
+    ? `${entry.installments}x de ${formatCurrency(roundMoney(entry.amount / entry.installments))}`
+    : formatCurrency(entry.amount);
+}
+
 /** Confirmation sent back after saving. */
 export function savedReply(entry: QuickEntry, cardName: string | null, categoryName: string): string {
-  const value =
-    entry.installments
-      ? `${entry.installments}x de ${formatCurrency(roundMoney(entry.amount / entry.installments))}`
-      : formatCurrency(entry.amount);
+  const value = valueLabel(entry);
   const parts = [
     entry.description,
     value,
@@ -54,3 +58,55 @@ export const HELP_TEXT = [
 export function unparsedReply(error: string): string {
   return `🤔 ${error}. Guardei a mensagem para você completar no app.\n\n${HELP_TEXT}`;
 }
+
+/*
+ * Push versions of the replies: Meta does not deliver WhatsApp replies to
+ * every country, so the sender's phone is told through the app instead.
+ */
+
+const REVIEW_URL = "/transactions";
+
+export function savedPush(entry: QuickEntry, cardName: string | null, categoryName: string): PushMessage {
+  const details = [valueLabel(entry), paymentLabel(entry, cardName), categoryName, shortDate(entry.date)]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    title: `${entry.type === "INCOME" ? "💰" : "✅"} Lançado: ${entry.description}`,
+    body: `${details}. Toque para revisar.`,
+    url: REVIEW_URL,
+    tag: "whatsapp-entry",
+  };
+}
+
+export function unparsedPush(text: string, error: string): PushMessage {
+  const quoted = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+  return {
+    title: "🤔 Não entendi a mensagem",
+    body: `"${quoted}": ${error.toLowerCase()}. Toque para completar no app.`,
+    url: REVIEW_URL,
+    tag: "whatsapp-entry",
+  };
+}
+
+export function undonePush(undone: { description: string; amount: number } | null): PushMessage {
+  return undone
+    ? {
+        title: "🗑️ Lançamento apagado",
+        body: `${undone.description} · ${formatCurrency(undone.amount)} foi desfeito.`,
+        url: REVIEW_URL,
+        tag: "whatsapp-entry",
+      }
+    : {
+        title: "Nada para desfazer",
+        body: "Não há lançamento do WhatsApp nas últimas 24 horas.",
+        url: REVIEW_URL,
+        tag: "whatsapp-entry",
+      };
+}
+
+export const HELP_PUSH: PushMessage = {
+  title: "💬 Como lançar pelo WhatsApp",
+  body: "Ex.: viezzer 22 crédito nubank · uber 18 pix · tv 3000 em 10x · recebi 1500 freela. \"desfazer\" apaga o último.",
+  url: "/settings#whatsapp",
+  tag: "whatsapp-help",
+};

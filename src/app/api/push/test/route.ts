@@ -19,7 +19,7 @@ export async function POST() {
       body: "Você vai receber aqui os alertas de orçamento e o resumo da semana.",
       url: "/budget",
       tag: "test",
-    });
+    }, { kind: "test" });
 
     if (sent === 0) {
       return NextResponse.json({ error: "Nenhum dispositivo recebeu. Ative as notificações de novo." }, { status: 400 });
