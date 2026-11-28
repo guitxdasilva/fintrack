@@ -3,16 +3,23 @@ import { apiFetch } from "@/lib/api-client";
 import { invalidateFinancialData, queryKeys } from "@/lib/query-keys";
 import type { Transaction } from "@/types";
 
+export interface WhatsappPhone {
+  id: string;
+  /** Formatted for display */
+  phone: string;
+  label: string | null;
+}
+
 export interface WhatsappSettings {
-  /** Linked number, formatted, or null */
-  phone: string | null;
+  phones: WhatsappPhone[];
   /** Number to send messages to, when configured */
   botNumber: string | null;
 }
 
 export interface WhatsappReview {
-  transactions: Transaction[];
-  messages: { id: string; text: string; createdAt: string }[];
+  /** `sender`: name or number of whoever sent it */
+  transactions: (Transaction & { sender: string | null })[];
+  messages: { id: string; text: string; createdAt: string; sender: string | null }[];
 }
 
 export function useWhatsappSettings() {
@@ -23,14 +30,26 @@ export function useWhatsappSettings() {
   });
 }
 
-export function useSaveWhatsappPhone() {
+export function useAddWhatsappPhone() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (phone: string | null) =>
+    mutationFn: (payload: { phone: string; label?: string }) =>
       apiFetch<{ data: WhatsappSettings }>("/api/whatsapp/settings", {
-        method: "PUT",
-        body: { phone },
+        method: "POST",
+        body: payload,
       }).then((r) => r.data),
+    onSuccess: (data) => queryClient.setQueryData(queryKeys.whatsappSettings, data),
+  });
+}
+
+export function useRemoveWhatsappPhone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<{ data: WhatsappSettings }>(
+        `/api/whatsapp/settings?id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      ).then((r) => r.data),
     onSuccess: (data) => queryClient.setQueryData(queryKeys.whatsappSettings, data),
   });
 }

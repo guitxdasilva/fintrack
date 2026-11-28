@@ -18,10 +18,6 @@ model User {
   /// Transactions on or after that date move it; earlier ones are already in it.
   initialBalance     Float     @default(0)
   initialBalanceDate DateTime?
-  /// WhatsApp number the user sends quick entries from, as typed (digits only).
-  whatsappPhone String?
-  /// Canonical form of `whatsappPhone` used for lookups (see lib/whatsapp/phone.ts).
-  whatsappKey   String?   @unique
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -34,6 +30,7 @@ model User {
   feedbacks      Feedback[]
   recurrenceDismissals RecurrenceDismissal[]
   whatsappMessages     WhatsappMessage[]
+  whatsappPhones       WhatsappPhone[]
 }
 
 model Account {
@@ -219,5 +216,29 @@ model WhatsappMessage {
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  /// Number it came from; null once that number is unlinked
+  phoneId       String?
+  phone         WhatsappPhone? @relation(fields: [phoneId], references: [id], onDelete: SetNull)
+
   @@index([userId, status])
+}
+
+/// A WhatsApp number allowed to send quick entries to an account. An account
+/// can have several (e.g. a couple sharing it); a number belongs to one account.
+model WhatsappPhone {
+  id        String   @id @default(cuid())
+  /// Digits with country code, as typed (see lib/whatsapp/phone.ts)
+  phone     String
+  /// Canonical form used for lookups (Brazilian mobiles without the ninth digit)
+  key       String   @unique
+  /// Who uses it ("Ana"), shown on entries it sends
+  label     String?
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  messages  WhatsappMessage[]
+
+  @@index([userId])
 }

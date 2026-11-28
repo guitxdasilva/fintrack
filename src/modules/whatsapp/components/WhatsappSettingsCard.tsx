@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, MessageCircle, Save } from "lucide-react";
+import { Loader2, MessageCircle, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
@@ -15,48 +15,86 @@ import {
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
 import {
-  useSaveWhatsappPhone,
+  useAddWhatsappPhone,
+  useRemoveWhatsappPhone,
   useWhatsappSettings,
   type WhatsappSettings,
 } from "../hooks/useWhatsapp";
 
+const MAX_PHONES = 5;
 const EXAMPLES = ["viezzer 22 no crédito", "uber 18 pix", "tv 3000 em 10x no nubank", "recebi 1500 freela"];
 
-function WhatsappForm({ settings }: { settings: WhatsappSettings }) {
-  const save = useSaveWhatsappPhone();
-  const [phone, setPhone] = useState(settings.phone ?? "");
+function PhoneList({ settings }: { settings: WhatsappSettings }) {
+  const remove = useRemoveWhatsappPhone();
+
+  async function handleRemove(id: string) {
+    try {
+      await remove.mutateAsync(id);
+      toast.success("Número desvinculado");
+    } catch (error) {
+      toast.error(errorMessage(error, "Erro ao desvincular"));
+    }
+  }
+
+  if (settings.phones.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Nenhum número vinculado. Adicione o seu abaixo, e o de quem mais usa esta conta.
+      </p>
+    );
+  }
+
+  return (
+    <ul className="divide-y rounded-lg border">
+      {settings.phones.map((p) => (
+        <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{p.label || p.phone}</p>
+            {p.label && <p className="text-xs text-muted-foreground">{p.phone}</p>}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`Desvincular ${p.label || p.phone}`}
+            disabled={remove.isPending}
+            onClick={() => handleRemove(p.id)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AddPhoneForm() {
+  const add = useAddWhatsappPhone();
+  const [phone, setPhone] = useState("");
+  const [label, setLabel] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!phone.trim()) {
-      toast.error("Informe seu número de WhatsApp");
+      toast.error("Informe o número de WhatsApp");
       return;
     }
     try {
-      const data = await save.mutateAsync(phone);
-      setPhone(data.phone ?? "");
+      await add.mutateAsync({ phone, label: label.trim() || undefined });
+      setPhone("");
+      setLabel("");
       toast.success("WhatsApp vinculado");
     } catch (error) {
       toast.error(errorMessage(error, "Erro ao salvar número"));
     }
   }
 
-  async function handleUnlink() {
-    try {
-      await save.mutateAsync(null);
-      setPhone("");
-      toast.success("WhatsApp desvinculado");
-    } catch (error) {
-      toast.error(errorMessage(error, "Erro ao desvincular"));
-    }
-  }
-
   return (
-    <form onSubmit={handleSubmit}>
-      <CardContent className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
         <div className="space-y-2">
           <label htmlFor="whatsappPhone" className="text-sm font-medium">
-            Seu número de WhatsApp
+            Número de WhatsApp
           </label>
           <Input
             id="whatsappPhone"
@@ -67,51 +105,72 @@ function WhatsappForm({ settings }: { settings: WhatsappSettings }) {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="whatsappLabel" className="text-sm font-medium">
+            Nome <span className="font-normal text-muted-foreground">(opcional)</span>
+          </label>
+          <Input
+            id="whatsappLabel"
+            placeholder="Ex: Ana"
+            maxLength={30}
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit" disabled={add.isPending}>
+          {add.isPending ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Plus className="mr-2 h-4 w-4" />
+          )}
+          Adicionar número
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function WhatsappContent({ settings }: { settings: WhatsappSettings }) {
+  return (
+    <CardContent className="space-y-4">
+      <PhoneList settings={settings} />
+
+      {settings.phones.length < MAX_PHONES ? (
+        <AddPhoneForm />
+      ) : (
+        <p className="text-xs text-muted-foreground">Limite de {MAX_PHONES} números por conta.</p>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Só mensagens destes números viram lançamentos nesta conta.
+      </p>
+
+      {settings.phones.length > 0 && (
+        <div className="rounded-lg border bg-muted/40 p-3 text-sm space-y-2">
+          <p>
+            {settings.botNumber ? (
+              <>
+                Mande mensagens para <strong className="whitespace-nowrap">{settings.botNumber}</strong>, por exemplo:
+              </>
+            ) : (
+              "Mande mensagens para o número do Finplanix, por exemplo:"
+            )}
+          </p>
+          <ul className="text-muted-foreground space-y-0.5">
+            {EXAMPLES.map((example) => (
+              <li key={example} className="italic">“{example}”</li>
+            ))}
+          </ul>
           <p className="text-xs text-muted-foreground">
-            Só mensagens deste número viram lançamentos na sua conta.
+            Os lançamentos entram marcados para revisão na página de Transações. Responda
+            “desfazer” para apagar o último.
           </p>
         </div>
-
-        {settings.phone && (
-          <div className="rounded-lg border bg-muted/40 p-3 text-sm space-y-2">
-            <p>
-              {settings.botNumber ? (
-                <>
-                  Mande mensagens para <strong className="whitespace-nowrap">{settings.botNumber}</strong>, por exemplo:
-                </>
-              ) : (
-                "Mande mensagens para o número do Finplanix, por exemplo:"
-              )}
-            </p>
-            <ul className="text-muted-foreground space-y-0.5">
-              {EXAMPLES.map((example) => (
-                <li key={example} className="italic">“{example}”</li>
-              ))}
-            </ul>
-            <p className="text-xs text-muted-foreground">
-              Os lançamentos entram marcados para revisão na página de Transações. Responda
-              “desfazer” para apagar o último.
-            </p>
-          </div>
-        )}
-
-        <div className="flex justify-end gap-2 pt-2">
-          {settings.phone && (
-            <Button type="button" variant="ghost" onClick={handleUnlink} disabled={save.isPending}>
-              Desvincular
-            </Button>
-          )}
-          <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="mr-2 h-4 w-4" />
-            )}
-            Salvar número
-          </Button>
-        </div>
-      </CardContent>
-    </form>
+      )}
+    </CardContent>
   );
 }
 
@@ -138,7 +197,7 @@ export function WhatsappSettingsCard() {
           <Skeleton className="h-24 w-full" />
         </CardContent>
       ) : (
-        <WhatsappForm key={data.phone ?? "empty"} settings={data} />
+        <WhatsappContent settings={data} />
       )}
     </Card>
   );

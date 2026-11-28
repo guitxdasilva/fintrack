@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { formatPhone } from "@/lib/whatsapp/phone";
+
+function senderName(phone: { label: string | null; phone: string } | null): string | null {
+  if (!phone) return null;
+  return phone.label || formatPhone(phone.phone);
+}
 
 /**
  * What came from WhatsApp and still needs the user: transactions to check
@@ -24,7 +30,7 @@ export async function GET() {
       }),
       prisma.whatsappMessage.findMany({
         where: { userId, status: "UNPARSED" },
-        select: { id: true, text: true, createdAt: true },
+        select: { id: true, text: true, createdAt: true, phone: { select: { label: true, phone: true } } },
         orderBy: { createdAt: "desc" },
         take: 50,
       }),
@@ -39,7 +45,23 @@ export async function GET() {
       return true;
     });
 
-    return NextResponse.json({ data: { transactions, messages } });
+    // Who sent each entry: the message that created it points to the row or its series
+    const refs = transactions.map((t) => t.installmentGroupId ?? t.id);
+    const origins = await prisma.whatsappMessage.findMany({
+      where: { userId, status: "SAVED", createdRef: { in: refs } },
+      select: { createdRef: true, phone: { select: { label: true, phone: true } } },
+    });
+    const senderByRef = new Map(origins.map((o) => [o.createdRef, senderName(o.phone)]));
+
+    return NextResponse.json({
+      data: {
+        transactions: transactions.map((t) => ({
+          ...t,
+          sender: senderByRef.get(t.installmentGroupId ?? t.id) ?? null,
+        })),
+        messages: messages.map(({ phone, ...m }) => ({ ...m, sender: senderName(phone) })),
+      },
+    });
   } catch {
     return NextResponse.json({ error: "Erro ao buscar revisão" }, { status: 500 });
   }

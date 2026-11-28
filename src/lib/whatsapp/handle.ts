@@ -86,24 +86,25 @@ async function undoLast(userId: string): Promise<HandleOutcome> {
 
 /**
  * Handles one text message from the webhook. Messages from numbers that are
- * not linked to an account are ignored without a reply.
+ * not linked to an account are ignored without a reply. "desfazer" undoes the
+ * account's last entry, whichever of its numbers sent it.
  */
 export async function handleIncomingText(
   message: IncomingText,
   parser: QuickEntryParser = ruleBasedParser
 ): Promise<HandleOutcome> {
-  const user = await prisma.user.findUnique({
-    where: { whatsappKey: phoneKey(message.from) },
-    select: { id: true },
+  const phone = await prisma.whatsappPhone.findUnique({
+    where: { key: phoneKey(message.from) },
+    select: { id: true, userId: true },
   });
-  if (!user) return "unknown-sender";
-  const userId = user.id;
+  if (!phone) return "unknown-sender";
+  const userId = phone.userId;
 
   // Meta retries deliveries: the unique message id makes this idempotent
   let record;
   try {
     record = await prisma.whatsappMessage.create({
-      data: { waMessageId: message.id, text: message.text, status: "PROCESSING", userId },
+      data: { waMessageId: message.id, text: message.text, status: "PROCESSING", userId, phoneId: phone.id },
     });
   } catch (error) {
     if (isUniqueViolation(error)) return "duplicate";

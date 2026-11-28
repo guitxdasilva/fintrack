@@ -30,12 +30,13 @@ function amountLabel(t: Transaction) {
   return formatCurrency(t.amount);
 }
 
-function details(t: Transaction) {
+function details(t: Transaction & { sender: string | null }) {
   const card = t.card ? `${t.cardType === "DEBIT" ? "Débito" : "Crédito"} ${t.card.name}` : null;
   return [
     formatDate(t.purchaseDate ?? t.date),
     `${t.category.icon ?? ""} ${t.category.name}`.trim(),
     card,
+    t.sender && `por ${t.sender}`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -165,7 +166,7 @@ export function WhatsappReview({ onEdit, onNew }: Props) {
                   <li key={m.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="text-sm italic wrap-break-word">“{m.text}”</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(m.createdAt)}</p>
+                      <p className="text-xs text-muted-foreground">{formatDate(m.createdAt)}{m.sender && ` · por ${m.sender}`}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
                       <Button
