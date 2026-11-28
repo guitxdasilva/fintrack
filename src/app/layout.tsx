@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -14,7 +14,13 @@ export const metadata: Metadata = {
     "Controle suas finanças pessoais com gráficos interativos, categorias e metas financeiras.",
   icons: {
     icon: "/favicon.ico",
+    apple: "/icons/icon-192.png",
   },
+  appleWebApp: { capable: true, title: "Finplanix", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#4f46e5",
 };
 
 export default function RootLayout({

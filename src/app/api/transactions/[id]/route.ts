@@ -13,6 +13,7 @@ import {
   withInstallmentSuffix,
   type SeriesScope,
 } from "@/lib/transactions/series";
+import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
 
 const updateTransactionSchema = z.object({
   amount: z.number().positive("Valor deve ser positivo").optional(),
@@ -40,6 +41,9 @@ export async function PUT(
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
+
+    // Budget alerts run after the response, so they see what this request saved
+    checkBudgetAlertsLater(session.user.id);
 
     const { id } = await params;
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { applyRecurringSuggestion } from "@/lib/recurrence/server";
 import { recurrenceTargetSchema } from "../schema";
+import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,6 +10,9 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
+
+    // Budget alerts run after the response, so they see what this request saved
+    checkBudgetAlertsLater(session.user.id);
 
     const result = recurrenceTargetSchema.safeParse(await request.json());
     if (!result.success) {

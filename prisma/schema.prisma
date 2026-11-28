@@ -31,6 +31,8 @@ model User {
   recurrenceDismissals RecurrenceDismissal[]
   whatsappMessages     WhatsappMessage[]
   whatsappPhones       WhatsappPhone[]
+  pushDevices          PushDevice[]
+  budgetAlerts         BudgetAlert[]
 }
 
 model Account {
@@ -112,6 +114,7 @@ model Category {
   user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   transactions Transaction[]
+  budgetAlerts BudgetAlert[]
 
   @@unique([name, userId])
   @@index([userId])
@@ -240,5 +243,39 @@ model WhatsappPhone {
 
   messages  WhatsappMessage[]
 
+  @@index([userId])
+}
+
+/// A browser/phone that accepted push notifications (Web Push subscription).
+model PushDevice {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  /// e.g. "Android · Chrome", to tell devices apart in settings
+  label     String?
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// A budget threshold already notified, so each one is sent once per month.
+model BudgetAlert {
+  id         String   @id @default(cuid())
+  /// "yyyy-MM" of the budget month
+  month      String
+  /// Percentage reached: 80 or 100
+  threshold  Int
+  createdAt  DateTime @default(now())
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, month, threshold])
   @@index([userId])
 }

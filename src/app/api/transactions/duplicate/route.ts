@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dateOnly, daysInMonth } from "@/lib/dates";
 import { z } from "zod";
+import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
 
 const bulkDuplicateSchema = z.object({
   transactionIds: z.array(z.string()).min(1, "Selecione ao menos uma transação"),
@@ -16,6 +17,9 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
+
+    // Budget alerts run after the response, so they see what this request saved
+    checkBudgetAlertsLater(session.user.id);
 
     const body = await request.json();
     const result = bulkDuplicateSchema.safeParse(body);

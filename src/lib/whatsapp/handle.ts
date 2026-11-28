@@ -1,10 +1,11 @@
 import { prisma } from "../prisma";
-import { parseDateOnly } from "../dates";
+import { parseDateOnly, todayInBrazil } from "../dates";
 import { matchCategory } from "../import/category-matcher";
 import { takeCategoryName } from "../quick-entry/category";
 import { ruleBasedParser, type QuickEntryParser } from "../quick-entry/parse";
 import { buildTransactionRows } from "../transactions/build";
 import type { Category } from "@/types";
+import { checkBudgetAlertsLater } from "../push/budget-alerts";
 import { markAsRead, sendText } from "./client";
 import { HELP_TEXT, savedReply, unparsedReply } from "./messages";
 import { phoneKey } from "./phone";
@@ -19,14 +20,8 @@ export type HandleOutcome =
   | "nothing-to-undo"
   | "help";
 
-const TIME_ZONE = "America/Sao_Paulo";
 const UNDO_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-/** Today's calendar date in Brazil (the server runs in UTC). */
-export function todayInBrazil(now = new Date()): Date {
-  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(now);
-  return parseDateOnly(ymd);
-}
 
 function fold(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
@@ -209,6 +204,7 @@ export async function handleIncomingText(
     where: { id: record.id },
     data: { status: "SAVED", createdRef },
   });
+  checkBudgetAlertsLater(userId);
 
   await Promise.all([
     reply(savedReply(entry, card?.name ?? null, category.name)),

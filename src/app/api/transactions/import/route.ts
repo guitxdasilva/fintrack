@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { getParser } from "@/lib/import";
 import { parseDateOnly } from "@/lib/dates";
 import type { ParseResult } from "@/lib/import";
+import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,6 +11,9 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
+
+    // Budget alerts run after the response, so they see what this request saved
+    checkBudgetAlertsLater(session.user.id);
 
     const formData = await request.formData();
     const action = (formData.get("action") as string) || "preview";

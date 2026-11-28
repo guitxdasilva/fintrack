@@ -83,3 +83,9 @@ export function dayRange(from: Date, to: Date): { start: Date; end: Date } {
     ),
   };
 }
+
+/** Today's calendar date in Brazil (the server runs in UTC). */
+export function todayInBrazil(now = new Date()): Date {
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
+  return parseDateOnly(ymd);
+}

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { dayRange, isDateOnlyString, monthRange, parseDateOnly } from "@/lib/dates";
 import { buildTransactionRows } from "@/lib/transactions/build";
+import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
 
 const createTransactionSchema = z.object({
   amount: z.number().positive("Valor deve ser positivo"),
@@ -154,6 +155,9 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
+
+    // Budget alerts run after the response, so they see what this request saved
+    checkBudgetAlertsLater(session.user.id);
 
     const body = await request.json();
     const result = createTransactionSchema.safeParse(body);

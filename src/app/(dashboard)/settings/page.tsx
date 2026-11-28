@@ -33,6 +33,7 @@ import {
 } from "@/common/components/ui/dialog";
 import { BalanceSettingsCard } from "@/modules/balance/components/BalanceSettingsCard";
 import { WhatsappSettingsCard } from "@/modules/whatsapp/components/WhatsappSettingsCard";
+import { NotificationsSettingsCard } from "@/modules/notifications/components/NotificationsSettingsCard";
 
 const profileSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório").max(100, "Nome muito longo"),
@@ -276,6 +277,8 @@ export default function SettingsPage() {
       </Card>
 
       <BalanceSettingsCard />
+
+      <NotificationsSettingsCard />
 
       <WhatsappSettingsCard />
 

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/common/components/ui/sonner";
 import { TooltipProvider } from "@/common/components/ui/tooltip";
 import { ThemeProvider } from "@/common/contexts/ThemeContext";
+import { ServiceWorkerRegister } from "@/modules/notifications/components/ServiceWorkerRegister";
 
 function createQueryClient() {
   return new QueryClient({
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider>
         <TooltipProvider>
           <Toaster position="bottom-right" richColors closeButton />
+          <ServiceWorkerRegister />
           {children}
         </TooltipProvider>
       </ThemeProvider>
