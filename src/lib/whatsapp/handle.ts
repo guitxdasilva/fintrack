@@ -1,6 +1,7 @@
 import { prisma } from "../prisma";
 import { parseDateOnly } from "../dates";
 import { matchCategory } from "../import/category-matcher";
+import { takeCategoryName } from "../quick-entry/category";
 import { ruleBasedParser, type QuickEntryParser } from "../quick-entry/parse";
 import { buildTransactionRows } from "../transactions/build";
 import type { Category } from "@/types";
@@ -49,9 +50,10 @@ async function defaultCardId(userId: string, cardType: string, cards: { id: stri
 }
 
 /**
- * Category named in the message ("categoria mercado": a category with that
- * name, or the one its keywords point to), else the one the description
- * suggests, else "Outros".
+ * Category and final description. In order: the category named with
+ * "categoria X" (by name, or the one its keywords point to); a category name
+ * among the description words, which then leaves the description ("Galeto
+ * Lazer" → "Galeto" in Lazer); the one the description suggests; "Outros".
  */
 async function pickCategory(
   userId: string,
@@ -65,23 +67,27 @@ async function pickCategory(
   });
   if (categories.length === 0) return null;
   const asCategories = categories as unknown as Category[];
+  const byId = (id: string | null) => categories.find((c) => c.id === id);
 
   if (hint) {
     const wanted = fold(hint);
     const named =
       categories.find((c) => fold(c.name) === wanted) ??
       categories.find((c) => fold(c.name).startsWith(wanted) || wanted.startsWith(fold(c.name)));
-    if (named) return named;
-    const byKeyword = matchCategory(hint, asCategories);
-    if (byKeyword) return categories.find((c) => c.id === byKeyword)!;
+    const category = named ?? byId(matchCategory(hint, asCategories));
+    if (category) return { category, description };
   }
 
+  const inText = takeCategoryName(description, categories);
+  const named = byId(inText.categoryId);
+  if (named) return { category: named, description: inText.description };
+
   const matched = matchCategory(description, asCategories);
-  return (
+  const category =
     categories.find((c) => c.id === matched) ??
     categories.find((c) => fold(c.name) === "outros") ??
-    categories[0]
-  );
+    categories[0];
+  return { category, description };
 }
 
 async function undoLast(userId: string): Promise<HandleOutcome> {
@@ -169,8 +175,10 @@ export async function handleIncomingText(
   }
   const card = cards.find((c) => c.id === entry.cardId) ?? null;
 
-  const category = await pickCategory(userId, entry.type, entry.description, entry.categoryHint);
-  if (!category) return markUnparsed("Você ainda não tem categorias cadastradas");
+  const picked = await pickCategory(userId, entry.type, entry.description, entry.categoryHint);
+  if (!picked) return markUnparsed("Você ainda não tem categorias cadastradas");
+  const { category } = picked;
+  entry.description = picked.description;
 
   const { rows } = buildTransactionRows(
     userId,

@@ -47,7 +47,7 @@ const GONE = "\u0000";
  * Lowercase and drop accents without changing the string length, so indexes
  * in the normalized text are valid in the original one.
  */
-function foldSameLength(text: string): string {
+export function foldSameLength(text: string): string {
   let out = "";
   for (const ch of text) {
     const folded = ch.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -217,7 +217,7 @@ const FILLER = new Set([
   "via", "e", "o", "a", "os", "as", "um", "uma", "por", "pra", "para", "reais", "real", "r$",
 ]);
 
-function cleanDescription(raw: string): string {
+export function cleanDescription(raw: string): string {
   const words = raw
     .replace(/[()[\]{}"“”]/g, " ")
     .replace(/[,;:]+(?=\s|$)/g, " ")
