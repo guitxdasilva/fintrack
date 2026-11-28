@@ -22,6 +22,8 @@ export interface QuickEntry {
   /** Set when the message names one of the user's cards. */
   cardId: string | null;
   installments: number | null;
+  /** Category the user named ("categoria mercado" → "mercado"). */
+  categoryHint: string | null;
 }
 
 export type QuickEntryResult =
@@ -184,6 +186,27 @@ function takeCard(msg: Message, cards: QuickEntryContext["cards"]): string | nul
   return null;
 }
 
+/** "para a categoria mercado" → "mercado" (one word, or two joined by de/e). */
+function takeCategoryHint(msg: Message): string | null {
+  const match = msg.take(
+    /\b(?:(?:para|na|em|com)\s+)?(?:a\s+)?categoria\s+([a-zÀ-ɏ]+(?:\s+(?:de|e)\s+[a-zÀ-ɏ]+)?)/
+  );
+  return match ? match[1] : null;
+}
+
+/**
+ * Words of a longer, spoken-like message that say what to do rather than
+ * what was bought: "cadastrar nova compra ... valor 37,05 ... à vista".
+ */
+const COMMAND_WORDS =
+  /\b(?:cadastr(?:ar|a|e)|lanc(?:ar|a|e)|registr(?:ar|a|e)|anot(?:ar|a|e)|adicion(?:ar|a|e)|inclu(?:ir|i)|nov[oa]|valor|a\s+vista|avista|cartao|compra|gasto)\b/g;
+
+function dropCommandWords(msg: Message): void {
+  while (msg.take(new RegExp(COMMAND_WORDS.source))) {
+    // removes every occurrence
+  }
+}
+
 const INCOME_VERBS = /\b(recebi|recebido|recebimento|ganhei|entrada|receita)\b/;
 const EXPENSE_VERBS = /\b(compra|comprei|gastei|gasto|paguei|pagamento|despesa)\b/;
 const INCOME_HINTS = /\b(salario|freela|freelance|reembolso|rendimento|dividendos?)\b/;
@@ -195,7 +218,11 @@ const FILLER = new Set([
 ]);
 
 function cleanDescription(raw: string): string {
-  const words = raw.split(/\s+/).filter(Boolean);
+  const words = raw
+    .replace(/[()[\]{}"“”]/g, " ")
+    .replace(/[,;:]+(?=\s|$)/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
   const isFiller = (w: string) => FILLER.has(foldSameLength(w).replace(/[.,;:!?]+$/, ""));
   while (words.length && isFiller(words[0])) words.shift();
   while (words.length && isFiller(words[words.length - 1])) words.pop();
@@ -213,10 +240,12 @@ export function parseQuickEntry(text: string, context: QuickEntryContext): Quick
   const amount = takeAmount(msg);
   const payment = takePayment(msg);
   const cardId = takeCard(msg, context.cards);
+  const categoryHint = takeCategoryHint(msg);
 
   let type: "INCOME" | "EXPENSE" = "EXPENSE";
   if (msg.take(INCOME_VERBS)) type = "INCOME";
   else if (!msg.take(EXPENSE_VERBS) && INCOME_HINTS.test(foldSameLength(msg.rest()))) type = "INCOME";
+  dropCommandWords(msg);
 
   if (amount === null || !Number.isFinite(amount) || amount <= 0) {
     return { ok: false, error: "Não encontrei o valor" };
@@ -245,6 +274,7 @@ export function parseQuickEntry(text: string, context: QuickEntryContext): Quick
       cardId: paymentType === "CARD" ? cardId : null,
       installments:
         type === "EXPENSE" && paymentType === "CARD" && cardType !== "DEBIT" ? installments : null,
+      categoryHint,
     },
   };
 }

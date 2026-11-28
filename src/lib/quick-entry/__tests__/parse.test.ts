@@ -26,6 +26,34 @@ describe("parseQuickEntry", () => {
       cardType: "CREDIT",
       cardId: null,
       installments: null,
+      categoryHint: null,
+    });
+  });
+
+  it("reads a longer, spoken-like message", () => {
+    const text =
+      "Cadastrar nova compra para o cartão santander (crédito a vista)\nValor 37,05 no viezzer, para a categoria mercado, em 24/11";
+    expect(parse(text)).toEqual({
+      amount: 37.05,
+      type: "EXPENSE",
+      description: "Viezzer",
+      date: "2026-11-24",
+      paymentType: "CARD",
+      cardType: "CREDIT",
+      cardId: "san",
+      installments: null,
+      categoryHint: "mercado",
+    });
+  });
+
+  it("reads the category the user names", () => {
+    expect(parse("ifood 45 pix categoria lazer")).toMatchObject({ description: "Ifood", categoryHint: "lazer" });
+    expect(parse("farmacia 30, na categoria saúde")).toMatchObject({ description: "Farmacia", categoryHint: "saude" }) // folded, compared folded;
+    expect(parse("lancar gasto de 12 na padaria").description).toBe("Padaria");
+    expect(parse("viezzer 22 reais credito nubank thaisy mercado hoje")).toMatchObject({
+      amount: 22,
+      cardId: "nu",
+      description: "Viezzer thaisy mercado",
     });
   });
 

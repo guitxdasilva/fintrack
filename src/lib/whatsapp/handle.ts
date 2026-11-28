@@ -48,13 +48,35 @@ async function defaultCardId(userId: string, cardType: string, cards: { id: stri
   return mostUsed?.cardId ?? cards[0].id;
 }
 
-async function pickCategory(userId: string, type: "INCOME" | "EXPENSE", description: string) {
+/**
+ * Category named in the message ("categoria mercado": a category with that
+ * name, or the one its keywords point to), else the one the description
+ * suggests, else "Outros".
+ */
+async function pickCategory(
+  userId: string,
+  type: "INCOME" | "EXPENSE",
+  description: string,
+  hint: string | null
+) {
   const categories = await prisma.category.findMany({
     where: { userId, type },
     orderBy: { createdAt: "asc" },
   });
   if (categories.length === 0) return null;
-  const matched = matchCategory(description, categories as unknown as Category[]);
+  const asCategories = categories as unknown as Category[];
+
+  if (hint) {
+    const wanted = fold(hint);
+    const named =
+      categories.find((c) => fold(c.name) === wanted) ??
+      categories.find((c) => fold(c.name).startsWith(wanted) || wanted.startsWith(fold(c.name)));
+    if (named) return named;
+    const byKeyword = matchCategory(hint, asCategories);
+    if (byKeyword) return categories.find((c) => c.id === byKeyword)!;
+  }
+
+  const matched = matchCategory(description, asCategories);
   return (
     categories.find((c) => c.id === matched) ??
     categories.find((c) => fold(c.name) === "outros") ??
@@ -147,7 +169,7 @@ export async function handleIncomingText(
   }
   const card = cards.find((c) => c.id === entry.cardId) ?? null;
 
-  const category = await pickCategory(userId, entry.type, entry.description);
+  const category = await pickCategory(userId, entry.type, entry.description, entry.categoryHint);
   if (!category) return markUnparsed("Você ainda não tem categorias cadastradas");
 
   const { rows } = buildTransactionRows(
