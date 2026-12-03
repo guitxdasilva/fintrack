@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Wallet, AlertTriangle, CheckCircle2, TrendingUp } from "lucide-react";
+import { ChevronLeft, ChevronRight, Wallet, AlertTriangle, CheckCircle2, TrendingUp, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/common/components/ui/card";
@@ -9,6 +9,8 @@ import { Skeleton } from "@/common/components/ui/skeleton";
 import { EmptyState } from "@/common/components/ui/empty-state";
 import { formatCurrency } from "@/lib/utils";
 import { useBudget } from "@/modules/dashboard/hooks/useDashboard";
+import { BudgetDialog } from "@/modules/dashboard/components/BudgetDialog";
+import { useCategories } from "@/modules/categories/hooks/useCategories";
 import type { BudgetSummary } from "@/types";
 
 const MONTH_NAMES = [
@@ -20,6 +22,14 @@ export default function BudgetPage() {
   const [month, setMonth] = useState(() => new Date().getMonth());
   const [year, setYear] = useState(() => new Date().getFullYear());
   const { data, isLoading, isError } = useBudget(month, year);
+  const { data: expenseCategories = [] } = useCategories("EXPENSE");
+  const [dialog, setDialog] = useState<{ open: boolean; item: BudgetSummary | null }>({
+    open: false,
+    item: null,
+  });
+  const available = expenseCategories.filter((c) => c.budget == null);
+  const openNew = () => setDialog({ open: true, item: null });
+  const openEdit = (item: BudgetSummary) => setDialog({ open: true, item });
 
   useEffect(() => {
     if (isError) toast.error("Erro ao carregar orçamentos");
@@ -59,8 +69,8 @@ export default function BudgetPage() {
           </p>
         </div>
 
-        {/* Month navigator */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Month navigator */}
           <Button variant="outline" size="icon" onClick={handlePrevMonth}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -69,6 +79,10 @@ export default function BudgetPage() {
           </span>
           <Button variant="outline" size="icon" onClick={handleNextMonth}>
             <ChevronRight className="h-4 w-4" />
+          </Button>
+          <Button onClick={openNew} disabled={available.length === 0} className="ml-auto sm:ml-2">
+            <Plus className="h-4 w-4" />
+            Novo orçamento
           </Button>
         </div>
       </div>
@@ -88,8 +102,16 @@ export default function BudgetPage() {
             <EmptyState
               icon={Wallet}
               title="Nenhum orçamento definido"
-              description="Defina um orçamento mensal nas suas categorias de despesa. Vá em Categorias e edite uma categoria para adicionar."
+              description="Defina um limite mensal para as suas categorias de despesa e acompanhe quanto já gastou."
             />
+            {available.length > 0 && (
+              <div className="flex justify-center pb-6">
+                <Button onClick={openNew}>
+                  <Plus className="h-4 w-4" />
+                  Criar orçamento
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       ) : (
@@ -192,17 +214,24 @@ export default function BudgetPage() {
             <h2 className="text-lg font-semibold mb-4">Por Categoria</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {data.budgets.map((item) => (
-                <BudgetCard key={item.categoryId} item={item} />
+                <BudgetCard key={item.categoryId} item={item} onEdit={() => openEdit(item)} />
               ))}
             </div>
           </div>
         </>
       )}
+
+      <BudgetDialog
+        open={dialog.open}
+        onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
+        item={dialog.item}
+        available={available}
+      />
     </div>
   );
 }
 
-function BudgetCard({ item }: { item: BudgetSummary }) {
+function BudgetCard({ item, onEdit }: { item: BudgetSummary; onEdit: () => void }) {
   const remaining = item.budget - item.spent;
   const isOver = remaining < 0;
   const isWarning = item.percentage > 80 && item.percentage <= 100;
@@ -226,9 +255,16 @@ function BudgetCard({ item }: { item: BudgetSummary }) {
             {item.categoryIcon || "📦"}
           </div>
           <span className="truncate">{item.categoryName}</span>
-          {isOver && (
-            <AlertTriangle className="h-4 w-4 text-red-500 shrink-0 ml-auto" />
-          )}
+          {isOver && <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0 ml-auto"
+            onClick={onEdit}
+            aria-label={`Editar orçamento de ${item.categoryName}`}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">

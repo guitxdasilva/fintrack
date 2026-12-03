@@ -100,7 +100,7 @@ export default function CardsPage() {
                     </p>
                   )}
                 </div>
-                <div className="flex gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                <div className="flex gap-1 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
                   <Button
                     variant="ghost"
                     size="icon"

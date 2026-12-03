@@ -71,7 +71,7 @@ export function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
         </div>
         <div className="flex items-center gap-2">
           {getStatusBadge()}
-          <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="flex gap-1 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
             <Button
               variant="ghost"
               size="icon"
