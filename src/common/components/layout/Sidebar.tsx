@@ -72,8 +72,12 @@ const navItems = [
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof ShadcnSidebar>) {
   const pathname = usePathname();
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const isCollapsed = state === "collapsed";
+  // On mobile the sidebar is an overlay: close it once a page is picked
+  const closeOnMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <ShadcnSidebar collapsible="icon" {...props} data-tour="sidebar">
@@ -81,7 +85,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof ShadcnSideb
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard">
+              <Link href="/dashboard" onClick={closeOnMobile}>
                 {isCollapsed ? (
                   <Image
                     src="/finplanix_icon_transparent.png"
@@ -114,7 +118,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof ShadcnSideb
               return (
                 <SidebarMenuItem key={item.url} data-tour={item.tourId}>
                   <SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={closeOnMobile}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
