@@ -19,6 +19,8 @@ import { useProjection } from "@/modules/dashboard/hooks/useDashboard";
 import { ProjectionChart } from "@/modules/projection/components/ProjectionChart";
 import { ProjectionSummary } from "@/modules/projection/components/ProjectionSummary";
 import { ProjectionTable } from "@/modules/projection/components/ProjectionTable";
+import { CurrentMonthCard } from "@/modules/projection/components/CurrentMonthCard";
+import { CommitmentsCard } from "@/modules/projection/components/CommitmentsCard";
 import { hasBalance } from "@/modules/projection/lib/format";
 import { RecurringSuggestions } from "@/modules/recurrence/components/RecurringSuggestions";
 
@@ -137,6 +139,8 @@ export default function ProjectionPage() {
 
           <ProjectionSummary months={data.months} />
 
+          <CurrentMonthCard month={data.months[0]} current={data.commitments.current} />
+
           <Card>
             <CardHeader>
               <CardTitle>Resultado mês a mês</CardTitle>
@@ -159,6 +163,8 @@ export default function ProjectionPage() {
               )}
             </CardContent>
           </Card>
+
+          <CommitmentsCard months={data.months} commitments={data.commitments} />
 
           <RecurringSuggestions variant="card" />
 

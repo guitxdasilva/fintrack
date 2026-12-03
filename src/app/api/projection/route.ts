@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { monthRange } from "@/lib/dates";
 import { balanceAt } from "@/lib/balance";
 import { PROJECTION_HISTORY_MONTHS, buildProjection } from "@/lib/projection";
+import { buildCommitments } from "@/lib/commitments";
 
 const ALLOWED_MONTHS = [3, 6, 12];
 
@@ -39,6 +40,12 @@ export async function GET(request: NextRequest) {
         isFixed: true,
         installmentGroupId: true,
         isRefund: true,
+        description: true,
+        paid: true,
+        installments: true,
+        currentInstallment: true,
+        category: { select: { name: true, icon: true, color: true } },
+        card: { select: { name: true } },
       },
     });
 
@@ -53,7 +60,10 @@ export async function GET(request: NextRequest) {
       : undefined;
 
     return NextResponse.json({
-      data: buildProjection(transactions, { month, year }, monthCount, includeEstimates, opening),
+      data: {
+        ...buildProjection(transactions, { month, year }, monthCount, includeEstimates, opening),
+        commitments: buildCommitments(transactions, { month, year }, monthCount),
+      },
     });
   } catch {
     return NextResponse.json(
