@@ -28,8 +28,18 @@ async function post(body: Record<string, unknown>): Promise<boolean> {
   }
 }
 
+/**
+ * Replies are off unless WHATSAPP_REPLIES=true. The test number (US) cannot
+ * message Brazil (error 130497), and repeated failed sends count against the
+ * app's standing with Meta; the push notification already confirms entries.
+ */
+export function repliesEnabled(): boolean {
+  return process.env.WHATSAPP_REPLIES === "true";
+}
+
 /** Free-form reply; only allowed within 24h of the user's last message. */
-export function sendText(to: string, text: string): Promise<boolean> {
+export async function sendText(to: string, text: string): Promise<boolean> {
+  if (!repliesEnabled()) return false;
   return post({ recipient_type: "individual", to, type: "text", text: { body: text } });
 }
 
