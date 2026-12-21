@@ -8,6 +8,7 @@ const createCardSchema = z.object({
   icon: z.string().optional(),
   closingDayType: z.enum(["FIXED", "BEFORE_END"]).nullable().optional(),
   closingDayValue: z.number().int().min(1).max(31).nullable().optional(),
+  dueDay: z.number().int().min(1).max(31).nullable().optional(),
 });
 
 export async function GET() {
@@ -68,6 +69,7 @@ export async function POST(request: NextRequest) {
         icon: result.data.icon || "💳",
         closingDayType: result.data.closingDayType || null,
         closingDayValue: result.data.closingDayValue ?? null,
+        dueDay: result.data.dueDay ?? null,
         userId: session.user.id,
       },
     });

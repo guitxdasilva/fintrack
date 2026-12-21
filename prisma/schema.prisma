@@ -141,6 +141,8 @@ model Card {
   icon            String?
   closingDayType  String?
   closingDayValue Int?
+  /// Day of the month the invoice is due (the invoice of month M is due in M)
+  dueDay          Int?
   createdAt       DateTime @default(now())
 
   userId      String

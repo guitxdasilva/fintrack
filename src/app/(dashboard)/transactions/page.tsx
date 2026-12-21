@@ -4,6 +4,7 @@ import { Suspense, useCallback, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowDownCircle,
+  CalendarClock,
   ArrowUpCircle,
   Copy,
   CreditCard,
@@ -38,6 +39,7 @@ import { FixedView } from "@/modules/transactions/components/views/FixedView";
 import { OthersView } from "@/modules/transactions/components/views/OthersView";
 import { RecurringSuggestions } from "@/modules/recurrence/components/RecurringSuggestions";
 import { WhatsappReview } from "@/modules/whatsapp/components/WhatsappReview";
+import { BillsView } from "@/modules/bills/components/BillsView";
 import type { Transaction, TransactionType } from "@/types";
 
 const VIEWS = [
@@ -45,6 +47,7 @@ const VIEWS = [
   { value: "cards", label: "Cartões", icon: CreditCard },
   { value: "fixed", label: "Fixas", icon: Pin },
   { value: "others", label: "Avulsas", icon: Wallet },
+  { value: "bills", label: "A pagar", icon: CalendarClock },
 ] as const;
 
 type View = (typeof VIEWS)[number]["value"];
@@ -196,6 +199,9 @@ function TransactionsPageContent() {
         </TabsContent>
         <TabsContent value="others">
           <OthersView month={month} onEdit={openEdit} />
+        </TabsContent>
+        <TabsContent value="bills">
+          <BillsView month={month} />
         </TabsContent>
       </Tabs>
 

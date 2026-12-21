@@ -83,6 +83,8 @@ export interface Card {
   icon?: string;
   closingDayType?: string | null;
   closingDayValue?: number | null;
+  /** Day the invoice is due, in the invoice's own month. */
+  dueDay?: number | null;
   userId: string;
 }
 

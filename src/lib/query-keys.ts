@@ -6,6 +6,7 @@ export const queryKeys = {
     ["transactions", "list", params] as const,
   dashboard: (month: number, year: number) => ["dashboard", month, year] as const,
   budget: (month: number, year: number) => ["budget", month, year] as const,
+  bills: (month: number, year: number) => ["bills", month, year] as const,
   invoice: (cardId: string, month: number, year: number) =>
     ["invoice", cardId, month, year] as const,
   categories: (type?: string) =>
@@ -23,7 +24,7 @@ export const queryKeys = {
 /** Every query derived from transactions (lists, totals, invoices, budgets). */
 export function invalidateFinancialData(queryClient: QueryClient) {
   return Promise.all(
-    ["transactions", "dashboard", "budget", "invoice", "projection", "balance", "recurrences", "whatsapp"].map((key) =>
+    ["transactions", "dashboard", "budget", "bills", "invoice", "projection", "balance", "recurrences", "whatsapp"].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key] })
     )
   );

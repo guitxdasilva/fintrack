@@ -36,7 +36,7 @@ const cardSchema = z.object({
     .max(50, "Nome deve ter no máximo 50 caracteres"),
 });
 
-type FieldErrors = Partial<Record<"name", string>>;
+type FieldErrors = Partial<Record<"name" | "dueDay", string>>;
 
 interface CardFormProps {
   open: boolean;
@@ -61,6 +61,7 @@ function CardFormContent({
   const [closingDayValue, setClosingDayValue] = useState<string>(
     card?.closingDayValue?.toString() || ""
   );
+  const [dueDay, setDueDay] = useState<string>(card?.dueDay?.toString() || "");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const isEditing = !!card;
@@ -81,8 +82,14 @@ function CardFormContent({
       return;
     }
 
+    const due = dueDay ? Number(dueDay) : null;
+    if (due !== null && (!Number.isInteger(due) || due < 1 || due > 31)) {
+      setFieldErrors({ dueDay: "Informe um dia entre 1 e 31" });
+      return;
+    }
+
     try {
-      const payload: Record<string, unknown> = { name: name.trim(), icon };
+      const payload: Record<string, unknown> = { name: name.trim(), icon, dueDay: due };
 
       if (closingDayType && closingDayValue) {
         payload.closingDayType = closingDayType;
@@ -194,6 +201,28 @@ function CardFormContent({
                 />
                 <ClosingDayHint type={closingDayType} value={parseInt(closingDayValue) || 0} />
               </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="card-due-day">Vencimento da fatura</Label>
+            <Input
+              id="card-due-day"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={31}
+              placeholder="Ex: 5"
+              value={dueDay}
+              onChange={(e) => setDueDay(e.target.value)}
+              className={fieldErrors.dueDay ? "border-destructive" : ""}
+            />
+            {fieldErrors.dueDay ? (
+              <p className="text-xs text-destructive">{fieldErrors.dueDay}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Dia em que a fatura vence. Usado em &quot;A pagar&quot; para saber quanto pagar até cada data.
+              </p>
             )}
           </div>
 

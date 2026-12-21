@@ -11,6 +11,7 @@ import { MonthTransactions } from "@/modules/dashboard/components/MonthTransacti
 import { useBalance } from "@/modules/balance/hooks/useBalance";
 import { useDashboard } from "@/modules/dashboard/hooks/useDashboard";
 import { ProjectionPreview } from "@/modules/projection/components/ProjectionPreview";
+import { UpcomingBills } from "@/modules/bills/components/UpcomingBills";
 
 const MONTH_NAMES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -108,6 +109,8 @@ export default function DashboardPage() {
         currentBalance={realBalance?.currentBalance ?? null}
         isLoading={isLoading}
       />
+
+      <UpcomingBills month={month} year={year} />
 
       <ProjectionPreview />
 
