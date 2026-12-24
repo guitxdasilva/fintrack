@@ -15,7 +15,8 @@ import {
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { EmptyState } from "@/common/components/ui/empty-state";
 import { cn, formatCurrency } from "@/lib/utils";
-import { useProjection } from "@/modules/dashboard/hooks/useDashboard";
+import { useDashboard, useProjection } from "@/modules/dashboard/hooks/useDashboard";
+import { IncomeVsExpense } from "@/modules/dashboard/components/IncomeVsExpense";
 import { ProjectionChart } from "@/modules/projection/components/ProjectionChart";
 import { ProjectionSummary } from "@/modules/projection/components/ProjectionSummary";
 import { ProjectionTable } from "@/modules/projection/components/ProjectionTable";
@@ -68,6 +69,9 @@ export default function ProjectionPage() {
     months,
     estimates
   );
+
+  // Last six months, for comparing what is ahead with what already happened
+  const history = useDashboard(now.getMonth(), now.getFullYear());
 
   useEffect(() => {
     if (isError) toast.error("Erro ao calcular projeção");
@@ -180,6 +184,8 @@ export default function ProjectionPage() {
               <ProjectionTable months={data.months} />
             </CardContent>
           </Card>
+
+          <IncomeVsExpense data={history.data?.monthlyData ?? []} isLoading={history.isLoading} />
         </div>
       )}
     </div>

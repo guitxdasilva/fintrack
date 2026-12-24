@@ -6,11 +6,9 @@ import { Button } from "@/common/components/ui/button";
 import { BalanceCard } from "@/modules/dashboard/components/BalanceCard";
 import { BudgetOverview } from "@/modules/dashboard/components/BudgetOverview";
 import { ExpenseChart } from "@/modules/dashboard/components/ExpenseChart";
-import { IncomeVsExpense } from "@/modules/dashboard/components/IncomeVsExpense";
-import { MonthTransactions } from "@/modules/dashboard/components/MonthTransactions";
+import { MonthTransactionsDialog, type MonthFilter } from "@/modules/dashboard/components/MonthTransactions";
 import { useBalance } from "@/modules/balance/hooks/useBalance";
 import { useDashboard } from "@/modules/dashboard/hooks/useDashboard";
-import { ProjectionPreview } from "@/modules/projection/components/ProjectionPreview";
 import { UpcomingBills } from "@/modules/bills/components/UpcomingBills";
 import { MonthNotesCard } from "@/modules/notes/components/PeriodNotes";
 
@@ -51,6 +49,7 @@ export default function DashboardPage() {
 
   const { data, isLoading } = useDashboard(month, year);
   const { data: realBalance } = useBalance();
+  const [opened, setOpened] = useState<{ filter: MonthFilter; total: number } | null>(null);
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -109,11 +108,22 @@ export default function DashboardPage() {
         totalPending={data?.totalPending ?? 0}
         currentBalance={realBalance?.currentBalance ?? null}
         isLoading={isLoading}
+        onOpen={(filter, total) =>
+          // "Saldo Atual" is today's balance; its list is the month's, so show the month's result
+          setOpened({ filter, total: filter === "ALL" ? (data?.balance ?? 0) : total })
+        }
+      />
+
+      <MonthTransactionsDialog
+        filter={opened?.filter ?? null}
+        total={opened?.total}
+        transactions={data?.transactions ?? []}
+        month={month}
+        year={year}
+        onClose={() => setOpened(null)}
       />
 
       <UpcomingBills month={month} year={year} />
-
-      <ProjectionPreview />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ExpenseChart
@@ -121,20 +131,8 @@ export default function DashboardPage() {
           transactions={data?.transactions ?? []}
           isLoading={isLoading}
         />
-        <MonthTransactions
-          transactions={data?.transactions ?? []}
-          month={month}
-          year={year}
-          isLoading={isLoading}
-        />
+        <MonthNotesCard month={month} year={year} />
       </div>
-
-      <MonthNotesCard month={month} year={year} />
-
-      <IncomeVsExpense
-        data={data?.monthlyData ?? []}
-        isLoading={isLoading}
-      />
 
       <BudgetOverview
         month={month}
