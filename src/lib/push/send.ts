@@ -28,13 +28,15 @@ export function vapidPublicKey(): string | null {
 
 /**
  * Which devices get a message: each device opts in or out of budget alerts,
- * the weekly summary and WhatsApp confirmations; a WhatsApp confirmation only
- * goes to the devices of whoever sent the message. A test goes to all.
+ * the weekly summary and entries made by message; a WhatsApp confirmation only
+ * goes to the devices of whoever sent the message, a Muse entry to every
+ * device of the account. A test goes to all.
  */
 export type PushAudience =
   | { kind: "budget" }
   | { kind: "weekly" }
   | { kind: "whatsapp"; whatsappPhoneId: string }
+  | { kind: "muse" }
   | { kind: "test" };
 
 function deviceFilter(audience: PushAudience) {
@@ -45,6 +47,8 @@ function deviceFilter(audience: PushAudience) {
       return { notifyWeekly: true };
     case "whatsapp":
       return { notifyWhatsapp: true, whatsappPhoneId: audience.whatsappPhoneId };
+    case "muse":
+      return { notifyWhatsapp: true };
     case "test":
       return {};
   }

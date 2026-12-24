@@ -22,6 +22,3 @@ export function getParser(bankId: string): BankParser | null {
   return parsers[bankId] || null;
 }
 
-export function getAllParsers(): BankParser[] {
-  return Object.values(parsers);
-}

@@ -48,7 +48,7 @@ interface Props {
 }
 
 /**
- * Banner on the transactions page for what arrived from WhatsApp and was not
+ * Banner on the transactions page for what arrived by message (Muse, WhatsApp) and was not
  * checked yet; opens a dialog to approve, edit or delete each item.
  */
 export function WhatsappReview({ onEdit, onNew }: Props) {
@@ -63,7 +63,7 @@ export function WhatsappReview({ onEdit, onNew }: Props) {
   const total = transactions.length + messages.length;
   if (total === 0) return null;
 
-  const title = `${total} ${total > 1 ? "lançamentos" : "lançamento"} do WhatsApp para revisar`;
+  const title = `${total} ${total > 1 ? "lançamentos" : "lançamento"} por mensagem para revisar`;
 
   async function run(action: () => Promise<unknown>, success: string, failure: string) {
     try {

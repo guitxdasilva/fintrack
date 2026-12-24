@@ -20,14 +20,6 @@ export function formatDate(date: Date | string): string {
   }).format(new Date(date));
 }
 
-export function formatDateLong(date: Date | string): string {
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(date));
-}
-
 export function getTransactionColor(type: "INCOME" | "EXPENSE"): string {
   return type === "INCOME" ? "text-green-500" : "text-red-500";
 }
@@ -39,11 +31,6 @@ export function getInitials(name: string): string {
     .join("")
     .toUpperCase()
     .slice(0, 2);
-}
-
-export function calculatePercentage(current: number, target: number): number {
-  if (target === 0) return 0;
-  return Math.min(Math.round((current / target) * 100), 100);
 }
 
 export const DESCRIPTION_MAX_LENGTH = 40;

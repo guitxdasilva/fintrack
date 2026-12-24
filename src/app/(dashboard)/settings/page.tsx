@@ -32,7 +32,6 @@ import {
   DialogTrigger,
 } from "@/common/components/ui/dialog";
 import { BalanceSettingsCard } from "@/modules/balance/components/BalanceSettingsCard";
-import { WhatsappSettingsCard } from "@/modules/whatsapp/components/WhatsappSettingsCard";
 import { MuseSettingsCard } from "@/modules/muse/components/MuseSettingsCard";
 import { NotificationsSettingsCard } from "@/modules/notifications/components/NotificationsSettingsCard";
 
@@ -281,8 +280,8 @@ export default function SettingsPage() {
 
       <NotificationsSettingsCard />
 
-      <WhatsappSettingsCard />
-
+      {/* WhatsApp quick entry (WhatsappSettingsCard) is hidden while the Meta
+          app is restricted; entries by message come through Muse. */}
       <MuseSettingsCard />
 
       {/* Password Section */}

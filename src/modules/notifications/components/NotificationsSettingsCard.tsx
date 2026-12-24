@@ -27,11 +27,13 @@ import {
 } from "../hooks/usePushNotifications";
 
 const NOBODY = "__nobody__";
+/** Who uses each device only matters for WhatsApp confirmations, hidden while that channel is off. */
+const SHOW_OWNER = false;
 
 const KINDS: { key: "notifyBudget" | "notifyWeekly" | "notifyWhatsapp"; label: string; hint: string }[] = [
   { key: "notifyBudget", label: "Alertas de orçamento", hint: "50%, 80% e 100% de cada categoria" },
   { key: "notifyWeekly", label: "Resumo da semana", hint: "domingo às 19h" },
-  { key: "notifyWhatsapp", label: "Confirmações do WhatsApp", hint: "do que esta pessoa lançar" },
+  { key: "notifyWhatsapp", label: "Lançamentos pelo Muse", hint: "de qualquer pessoa da conta" },
 ];
 
 async function run(action: () => Promise<unknown>, success: string | null, failure: string) {
@@ -58,7 +60,6 @@ function DeviceRow({
   onRemove: () => void;
   busy: boolean;
 }) {
-  const missingOwner = device.notifyWhatsapp && !device.whatsappPhoneId && people.length > 0;
 
   return (
     <li className="space-y-3 p-3">
@@ -81,7 +82,8 @@ function DeviceRow({
         </Button>
       </div>
 
-      {people.length > 0 && (
+      {/* Owner = WhatsApp number; hidden with the WhatsApp channel */}
+      {SHOW_OWNER && people.length > 0 && (
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
           <label className="text-xs font-medium text-muted-foreground sm:w-24" htmlFor={`owner-${device.id}`}>
             Quem usa
@@ -121,11 +123,6 @@ function DeviceRow({
         ))}
       </div>
 
-      {missingOwner && (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
-          Escolha quem usa este aparelho para receber as confirmações do WhatsApp.
-        </p>
-      )}
     </li>
   );
 }
@@ -144,7 +141,7 @@ export function NotificationsSettingsCard() {
           <div>
             <CardTitle>Notificações no celular</CardTitle>
             <CardDescription>
-              Alertas de orçamento, resumo da semana e confirmação do que foi lançado pelo WhatsApp
+              Alertas de orçamento, resumo da semana e o que for lançado pelo Muse
             </CardDescription>
           </div>
         </div>
@@ -264,8 +261,8 @@ export function NotificationsSettingsCard() {
             )}
 
             <p className="text-xs text-muted-foreground">
-              Cada pessoa ativa no próprio celular. As confirmações do WhatsApp vão só para os aparelhos de quem
-              mandou a mensagem.
+              Cada pessoa ativa no próprio celular. O que alguém lançar pelo Muse avisa todos os aparelhos da
+              conta que têm essa opção ligada.
             </p>
           </>
         )}

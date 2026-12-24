@@ -7,6 +7,8 @@ import { findByName, parsePeriod, periodWhere } from "@/lib/muse/period";
 import { collapseInstallments, museRowSelect, presentRow, totals, type MuseRow } from "@/lib/muse/present";
 import { fold } from "@/lib/quick-entry/fold";
 import { saveQuickEntry, userCards } from "@/lib/quick-entry/save";
+import { sendPush } from "@/lib/push/send";
+import { museSavedPush } from "@/lib/whatsapp/messages";
 
 export const runtime = "nodejs";
 
@@ -142,6 +144,13 @@ export function POST(request: NextRequest) {
       });
 
       const { entry } = saved;
+      // Best effort: a failed notification never fails the entry
+      await sendPush(
+        userId,
+        museSavedPush(entry, saved.card?.name ?? null, saved.category.name, author, saved.createdRef),
+        { kind: "muse" }
+      ).catch((error) => console.warn("Muse push failed", (error as Error).message));
+
       return NextResponse.json(
         {
           data: {

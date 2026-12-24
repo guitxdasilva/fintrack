@@ -18,10 +18,3 @@ export function Spinner({ size = "md", className }: SpinnerProps) {
   );
 }
 
-export function PageLoading() {
-  return (
-    <div className="flex items-center justify-center min-h-[50vh]">
-      <Spinner size="lg" />
-    </div>
-  );
-}

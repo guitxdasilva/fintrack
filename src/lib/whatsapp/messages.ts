@@ -78,6 +78,23 @@ export function savedPush(entry: QuickEntry, cardName: string | null, categoryNa
   };
 }
 
+/** Muse entry, sent to every device of the account: says who entered it. */
+export function museSavedPush(
+  entry: QuickEntry,
+  cardName: string | null,
+  categoryName: string,
+  author: string | null,
+  ref: string
+): PushMessage {
+  const saved = savedPush(entry, cardName, categoryName);
+  const verb = entry.type === "INCOME" ? "💰" : "✅";
+  return {
+    ...saved,
+    title: `${verb} ${author ? `${author} lançou` : "Lançado pelo Muse"}: ${entry.description}`,
+    tag: `muse-${ref}`,
+  };
+}
+
 export function unparsedPush(text: string, error: string): PushMessage {
   const quoted = text.length > 60 ? `${text.slice(0, 57)}...` : text;
   return {

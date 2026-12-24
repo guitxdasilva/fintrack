@@ -1,10 +1,3 @@
-export interface SessionUser {
-  id: string;
-  name: string;
-  email: string;
-  image?: string;
-}
-
 export type TransactionType = "INCOME" | "EXPENSE";
 
 export type PaymentType = "CASH" | "PIX" | "CARD" | "TRANSFER" | "BANK_SLIP";
@@ -57,21 +50,6 @@ export interface Transaction {
   author?: string | null;
 }
 
-export interface CreateTransactionDTO {
-  amount: number;
-  type: TransactionType;
-  description: string;
-  date: string;
-  categoryId: string;
-  paymentType?: string;
-  cardId?: string;
-  cardType?: string;
-  installments?: number;
-  isFixed?: boolean;
-}
-
-export type UpdateTransactionDTO = Partial<CreateTransactionDTO>;
-
 export type ClosingDayType = "FIXED" | "BEFORE_END";
 
 export const CLOSING_DAY_TYPE_LABELS: Record<ClosingDayType, string> = {
@@ -100,14 +78,6 @@ export interface Category {
   userId: string;
 }
 
-export interface CreateCategoryDTO {
-  name: string;
-  icon?: string;
-  color?: string;
-  type: TransactionType;
-  budget?: number | null;
-}
-
 export interface BudgetSummary {
   categoryId: string;
   categoryName: string;
@@ -128,15 +98,6 @@ export interface Goal {
   updatedAt: string;
   userId: string;
 }
-
-export interface CreateGoalDTO {
-  name: string;
-  targetAmount: number;
-  currentAmount?: number;
-  deadline?: string;
-}
-
-export type UpdateGoalDTO = Partial<CreateGoalDTO>;
 
 export interface DashboardData {
   balance: number;
@@ -182,8 +143,3 @@ export interface MonthlyData {
   expense: number;
 }
 
-export interface ApiResponse<T = unknown> {
-  data?: T;
-  error?: string;
-  message?: string;
-}
