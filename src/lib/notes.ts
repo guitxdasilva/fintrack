@@ -1,20 +1,23 @@
 import { dateOnly, isDateOnlyString, parseDateOnly } from "./dates";
 
 /**
- * Notes about a period: a month (keyed by its day 1) or a week (Monday to
- * Sunday, keyed by its Monday). Keys are "yyyy-MM-dd" calendar dates.
+ * Comments about a period: a month (keyed by its day 1) or a week (Monday to
+ * Sunday, keyed by its Monday); a period may have several. Keys are
+ * "yyyy-MM-dd" calendar dates.
  */
 
 export type NoteKind = "MONTH" | "WEEK";
 
-export const NOTE_MAX_LENGTH = 1000;
+export const NOTE_MAX_LENGTH = 500;
 
 export interface PeriodNoteData {
+  id: string;
   kind: NoteKind;
   /** "yyyy-MM-dd": day 1 of the month, or the week's Monday */
   start: string;
   text: string;
-  updatedBy: string | null;
+  author: string | null;
+  createdAt: string;
   updatedAt: string;
 }
 

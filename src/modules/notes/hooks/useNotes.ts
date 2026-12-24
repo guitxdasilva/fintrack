@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import type { NoteKind, PeriodNoteData } from "@/lib/notes";
 
-/** Notes of the periods starting between `from` and `to` (yyyy-MM-dd). */
+/** Comments of the periods starting between `from` and `to` (yyyy-MM-dd). */
 export function useNotes(from: string, to: string) {
   return useQuery({
     queryKey: ["notes", from, to],
@@ -11,16 +11,23 @@ export function useNotes(from: string, to: string) {
   });
 }
 
-export function useSaveNote() {
+function useNotesMutation<T>(mutationFn: (input: T) => Promise<unknown>) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { kind: NoteKind; date: string; text: string }) =>
-      apiFetch<{ data: PeriodNoteData | null }>("/api/notes", { method: "PUT", body: input }).then((r) => r.data),
+    mutationFn,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notes"] }),
   });
 }
 
-/** The note of one period among loaded notes. */
-export function findNote(notes: PeriodNoteData[] | undefined, kind: NoteKind, start: string) {
-  return notes?.find((n) => n.kind === kind && n.start === start) ?? null;
-}
+export const useAddNote = () =>
+  useNotesMutation((input: { kind: NoteKind; date: string; text: string }) =>
+    apiFetch("/api/notes", { method: "POST", body: input })
+  );
+
+export const useEditNote = () =>
+  useNotesMutation(({ id, text }: { id: string; text: string }) =>
+    apiFetch(`/api/notes/${id}`, { method: "PATCH", body: { text } })
+  );
+
+export const useDeleteNote = () =>
+  useNotesMutation((id: string) => apiFetch(`/api/notes/${id}`, { method: "DELETE" }));

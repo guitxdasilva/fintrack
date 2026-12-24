@@ -3,51 +3,63 @@ import { formatDateOnlyUTC, parseDateOnly } from "./dates";
 import { NOTE_MAX_LENGTH, type NoteKind, type PeriodNoteData } from "./notes";
 
 const present = (n: {
+  id: string;
   kind: string;
   periodStart: Date;
   text: string;
-  updatedBy: string | null;
+  author: string | null;
+  createdAt: Date;
   updatedAt: Date;
 }): PeriodNoteData => ({
+  id: n.id,
   kind: n.kind as NoteKind,
   start: formatDateOnlyUTC(n.periodStart),
   text: n.text,
-  updatedBy: n.updatedBy,
+  author: n.author,
+  createdAt: n.createdAt.toISOString(),
   updatedAt: n.updatedAt.toISOString(),
 });
 
-/** Notes whose period starts between `from` and `to` ("yyyy-MM-dd", inclusive). */
+const clean = (text: string) => text.trim().slice(0, NOTE_MAX_LENGTH);
+
+/**
+ * Comments of the periods starting between `from` and `to` ("yyyy-MM-dd",
+ * inclusive): by period, the newest first within each.
+ */
 export async function listNotes(userId: string, from: string, to: string): Promise<PeriodNoteData[]> {
   const notes = await prisma.periodNote.findMany({
     where: { userId, periodStart: { gte: parseDateOnly(from), lte: parseDateOnly(to) } },
-    orderBy: [{ periodStart: "asc" }, { kind: "asc" }],
+    orderBy: [{ periodStart: "asc" }, { createdAt: "desc" }],
   });
   return notes.map(present);
 }
 
-/**
- * Writes the period's note; an empty text deletes it. `start` must already be
- * normalized (day 1 or Monday). Returns the note, or null once deleted.
- */
-export async function saveNote(
+/** Adds a comment; `start` must already be normalized (day 1 or Monday). Null for an empty text. */
+export async function addNote(
   userId: string,
   kind: NoteKind,
   start: string,
   text: string,
-  updatedBy: string | null
+  author: string | null
 ): Promise<PeriodNoteData | null> {
-  const periodStart = parseDateOnly(start);
-  const clean = text.trim().slice(0, NOTE_MAX_LENGTH);
-  const where = { userId_kind_periodStart: { userId, kind, periodStart } };
-
-  if (!clean) {
-    await prisma.periodNote.deleteMany({ where: { userId, kind, periodStart } });
-    return null;
-  }
-  const note = await prisma.periodNote.upsert({
-    where,
-    create: { userId, kind, periodStart, text: clean, updatedBy },
-    update: { text: clean, updatedBy },
+  const value = clean(text);
+  if (!value) return null;
+  const note = await prisma.periodNote.create({
+    data: { userId, kind, periodStart: parseDateOnly(start), text: value, author },
   });
   return present(note);
+}
+
+/** Changes a comment's text (keeps its author). Null if it is not the user's or the text is empty. */
+export async function updateNote(userId: string, id: string, text: string): Promise<PeriodNoteData | null> {
+  const value = clean(text);
+  if (!value) return null;
+  const { count } = await prisma.periodNote.updateMany({ where: { id, userId }, data: { text: value } });
+  if (count === 0) return null;
+  return present(await prisma.periodNote.findUniqueOrThrow({ where: { id } }));
+}
+
+export async function deleteNote(userId: string, id: string): Promise<boolean> {
+  const { count } = await prisma.periodNote.deleteMany({ where: { id, userId } });
+  return count > 0;
 }

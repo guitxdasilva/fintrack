@@ -3,9 +3,9 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { isDateOnlyString } from "@/lib/dates";
 import { NOTE_MAX_LENGTH, normalizeStart } from "@/lib/notes";
-import { listNotes, saveNote } from "@/lib/notes-data";
+import { addNote, listNotes } from "@/lib/notes-data";
 
-/** Notes of the periods starting between `from` and `to` (yyyy-MM-dd). */
+/** Comments of the periods starting between `from` and `to` (yyyy-MM-dd). */
 export async function GET(request: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
@@ -18,23 +18,23 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ data: await listNotes(session.user.id, from, to) });
 }
 
-const saveSchema = z.object({
+const addSchema = z.object({
   kind: z.enum(["MONTH", "WEEK"]),
   /** Any day of the period */
   date: z.string(),
-  text: z.string().max(NOTE_MAX_LENGTH, `Máximo de ${NOTE_MAX_LENGTH} caracteres`),
+  text: z.string().trim().min(1, "Escreva o comentário").max(NOTE_MAX_LENGTH, `Máximo de ${NOTE_MAX_LENGTH} caracteres`),
 });
 
-/** Writes a period's note; an empty text removes it. */
-export async function PUT(request: NextRequest) {
+/** Adds a comment to a month or a week. */
+export async function POST(request: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
 
-  const parsed = saveSchema.safeParse(await request.json().catch(() => null));
+  const parsed = addSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
   const start = normalizeStart(parsed.data.kind, parsed.data.date);
   if (!start) return NextResponse.json({ error: "Data inválida" }, { status: 400 });
 
-  const note = await saveNote(session.user.id, parsed.data.kind, start, parsed.data.text, session.user.name ?? null);
-  return NextResponse.json({ data: note });
+  const note = await addNote(session.user.id, parsed.data.kind, start, parsed.data.text, session.user.name ?? null);
+  return NextResponse.json({ data: note }, { status: 201 });
 }

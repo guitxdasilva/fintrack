@@ -44,7 +44,7 @@ export function GET(request: NextRequest) {
         to: formatDateOnlyUTC(period.end),
       },
       ...totals(rows),
-      notes: notes.map(({ kind, start, text, updatedBy }) => ({ kind, start, text, updatedBy })),
+      notes: notes.map(({ id, kind, start, text, author, createdAt }) => ({ id, kind, start, text, author, createdAt })),
     };
     if (period.kind !== "month") return NextResponse.json({ data: base });
 
