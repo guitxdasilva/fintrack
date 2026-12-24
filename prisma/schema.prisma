@@ -33,6 +33,8 @@ model User {
   whatsappPhones       WhatsappPhone[]
   pushDevices          PushDevice[]
   budgetAlerts         BudgetAlert[]
+  museTokens           MuseToken[]
+  categoryRules        CategoryRule[]
 }
 
 model Account {
@@ -94,6 +96,8 @@ model Transaction {
   source             String?
   /// Created automatically (e.g. from WhatsApp) and not yet checked by the user.
   needsReview        Boolean       @default(false)
+  /// Who entered it from outside the app (Muse token or WhatsApp number label).
+  author             String?
 
   @@index([userId])
   @@index([date])
@@ -115,6 +119,7 @@ model Category {
 
   transactions Transaction[]
   budgetAlerts BudgetAlert[]
+  rules        CategoryRule[]
 
   @@unique([name, userId])
   @@index([userId])
@@ -290,4 +295,36 @@ model BudgetAlert {
 
   @@unique([categoryId, month, threshold])
   @@index([userId])
+}
+
+/// Access for Meta's Muse assistant: one token per person using the account.
+model MuseToken {
+  id         String    @id @default(cuid())
+  /// Person it belongs to, recorded as the author of their entries ("Gui", "Thaísy")
+  label      String
+  /// SHA-256 hex of the token; the token itself is shown once and never stored
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Learned "keyword → category" ("bourbon" → Mercado), used by quick entries.
+model CategoryRule {
+  id         String   @id @default(cuid())
+  /// Lowercase, without accents
+  pattern    String
+  createdAt  DateTime @default(now())
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pattern])
 }

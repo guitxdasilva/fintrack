@@ -57,7 +57,7 @@ export async function GET() {
       data: {
         transactions: transactions.map((t) => ({
           ...t,
-          sender: senderByRef.get(t.installmentGroupId ?? t.id) ?? null,
+          sender: senderByRef.get(t.installmentGroupId ?? t.id) ?? t.author ?? null,
         })),
         messages: messages.map(({ phone, ...m }) => ({ ...m, sender: senderName(phone) })),
       },

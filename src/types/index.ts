@@ -53,6 +53,8 @@ export interface Transaction {
   refundOfId?: string | null;
   /** Refunds of this purchase (amount, and when they happened). */
   refunds?: { id: string; amount: number; purchaseDate: string | null }[];
+  /** Who entered it through WhatsApp or Muse. */
+  author?: string | null;
 }
 
 export interface CreateTransactionDTO {

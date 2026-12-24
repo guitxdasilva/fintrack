@@ -33,6 +33,7 @@ import {
 } from "@/common/components/ui/dialog";
 import { BalanceSettingsCard } from "@/modules/balance/components/BalanceSettingsCard";
 import { WhatsappSettingsCard } from "@/modules/whatsapp/components/WhatsappSettingsCard";
+import { MuseSettingsCard } from "@/modules/muse/components/MuseSettingsCard";
 import { NotificationsSettingsCard } from "@/modules/notifications/components/NotificationsSettingsCard";
 
 const profileSchema = z.object({
@@ -281,6 +282,8 @@ export default function SettingsPage() {
       <NotificationsSettingsCard />
 
       <WhatsappSettingsCard />
+
+      <MuseSettingsCard />
 
       {/* Password Section */}
       <Card className="transition-all duration-200 hover:shadow-md">

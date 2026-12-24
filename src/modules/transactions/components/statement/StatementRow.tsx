@@ -46,6 +46,7 @@ function details(t: Transaction, hideCard: boolean): string[] {
   if (t.purchaseDate) {
     parts.push(`${t.isRefund ? "em" : "Compra"} ${dayMonth(t.purchaseDate)}`);
   }
+  if (t.author) parts.push(t.author);
   return parts;
 }
 

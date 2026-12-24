@@ -76,7 +76,7 @@ export async function handleIncomingText(
 ): Promise<HandleOutcome> {
   const phone = await prisma.whatsappPhone.findUnique({
     where: { key: phoneKey(message.from) },
-    select: { id: true, userId: true },
+    select: { id: true, userId: true, label: true },
   });
   if (!phone) return "unknown-sender";
   const userId = phone.userId;
@@ -128,7 +128,7 @@ export async function handleIncomingText(
   const result = await parser.parse(message.text, { today: todayInBrazil(), cards });
   if (!result.ok) return markUnparsed(result.error);
 
-  const saved = await saveQuickEntry(userId, result.entry, cards, "WHATSAPP");
+  const saved = await saveQuickEntry(userId, result.entry, cards, "WHATSAPP", phone.label);
   if (!saved.ok) return markUnparsed(saved.error);
   const { entry, card, category } = saved;
 

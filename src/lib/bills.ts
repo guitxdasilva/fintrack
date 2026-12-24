@@ -1,4 +1,4 @@
-import { daysInMonth, formatDateOnly, dateOnly } from "./dates";
+import { daysInMonth, formatDateOnlyUTC, dateOnly } from "./dates";
 import { roundMoney, sumMoney } from "./money";
 import { totalSpending } from "./refunds";
 import { stripInstallmentSuffix } from "./transactions/series";
@@ -91,7 +91,7 @@ export function buildBills(
     const paid = expenses.every((t) => t.paid);
     const pending = paid ? 0 : Math.max(0, roundMoney(amount - paidSum));
     const day = Math.min(card.dueDay ?? lastDay, lastDay);
-    const dueDate = formatDateOnly(dateOnly(month.year, month.month, day));
+    const dueDate = formatDateOnlyUTC(dateOnly(month.year, month.month, day));
 
     bills.push({
       key: `card:${card.id}`,
@@ -114,7 +114,7 @@ export function buildBills(
 
   for (const t of others) {
     if (t.type !== "EXPENSE" || t.isRefund) continue;
-    const dueDate = formatDateOnly(t.date);
+    const dueDate = formatDateOnlyUTC(t.date);
     if (!isBillLike(t) && dueDate <= today) continue;
 
     const details = [t.category?.name ?? "Sem categoria"];

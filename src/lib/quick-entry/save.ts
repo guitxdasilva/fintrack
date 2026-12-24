@@ -7,6 +7,7 @@ import type { Category } from "@/types";
 import { takeCategoryName } from "./category";
 import type { QuickEntry } from "./parse";
 import { fold } from "./fold";
+import { matchRule } from "./rules";
 
 /**
  * Saving a quick entry (WhatsApp message or a Muse call): picks the card and
@@ -44,7 +45,8 @@ async function defaultCardId(userId: string, cardType: string, cards: { id: stri
 
 /**
  * Category and final description. In order: the category named with
- * "categoria X" (by name, or the one its keywords point to); a category name
+ * "categoria X" (by name, or the one its keywords point to); a learned rule
+ * ("bourbon" → Mercado); a category name
  * among the description words, which then leaves the description ("Galeto
  * Lazer" → "Galeto" in Lazer); the one the description suggests; "Outros".
  */
@@ -70,6 +72,13 @@ async function pickCategory(
     const category = named ?? byId(matchCategory(hint, asCategories));
     if (category) return { category, description };
   }
+
+  const rules = await prisma.categoryRule.findMany({
+    where: { userId, category: { type } },
+    select: { pattern: true, categoryId: true },
+  });
+  const rule = byId(matchRule(description, rules)?.categoryId ?? null);
+  if (rule) return { category: rule, description };
 
   const inText = takeCategoryName(description, categories);
   const named = byId(inText.categoryId);
@@ -98,7 +107,8 @@ export async function saveQuickEntry(
   userId: string,
   draft: QuickEntry,
   cards: QuickCard[],
-  source: "WHATSAPP" | "MUSE"
+  source: "WHATSAPP" | "MUSE",
+  author: string | null = null
 ): Promise<SaveResult> {
   const entry = { ...draft };
   if (entry.paymentType === "CARD" && !entry.cardId) {
@@ -126,7 +136,7 @@ export async function saveQuickEntry(
     },
     card
   );
-  const data = rows.map((row) => ({ ...row, source, needsReview: true }));
+  const data = rows.map((row) => ({ ...row, source, author, needsReview: true }));
 
   let createdRef: string;
   if (data.length === 1) {

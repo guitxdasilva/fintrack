@@ -42,6 +42,11 @@ export function formatDateOnly(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Serializes a Date using its UTC calendar day (server-side, any time of day). */
+export function formatDateOnlyUTC(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
 export function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
