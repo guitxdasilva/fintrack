@@ -12,6 +12,7 @@ import { useBalance } from "@/modules/balance/hooks/useBalance";
 import { useDashboard } from "@/modules/dashboard/hooks/useDashboard";
 import { ProjectionPreview } from "@/modules/projection/components/ProjectionPreview";
 import { UpcomingBills } from "@/modules/bills/components/UpcomingBills";
+import { MonthNotesCard } from "@/modules/notes/components/PeriodNotes";
 
 const MONTH_NAMES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -127,6 +128,8 @@ export default function DashboardPage() {
           isLoading={isLoading}
         />
       </div>
+
+      <MonthNotesCard month={month} year={year} />
 
       <IncomeVsExpense
         data={data?.monthlyData ?? []}

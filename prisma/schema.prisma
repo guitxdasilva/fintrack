@@ -35,6 +35,7 @@ model User {
   budgetAlerts         BudgetAlert[]
   museTokens           MuseToken[]
   categoryRules        CategoryRule[]
+  periodNotes          PeriodNote[]
 }
 
 model Account {
@@ -327,4 +328,23 @@ model CategoryRule {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, pattern])
+}
+
+/// A note about a month or a week ("dezembro: presentes de Natal"): one per period.
+model PeriodNote {
+  id          String   @id @default(cuid())
+  /// MONTH or WEEK
+  kind        String
+  /// First day of the period (day 1, or the week's Monday), calendar date at 12:00 UTC
+  periodStart DateTime
+  text        String
+  /// Who wrote the current text (user name or Muse token label)
+  updatedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, periodStart])
 }

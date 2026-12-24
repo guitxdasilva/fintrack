@@ -7,6 +7,8 @@ import { roundMoney, sumMoney } from "@/lib/money";
 import { withMuse } from "@/lib/muse/auth";
 import { parsePeriod, periodWhere } from "@/lib/muse/period";
 import { collapseInstallments, museRowSelect, totals, type MuseRow } from "@/lib/muse/present";
+import { monthKey, weekKey } from "@/lib/notes";
+import { listNotes } from "@/lib/notes-data";
 
 export const runtime = "nodejs";
 
@@ -15,6 +17,7 @@ export const runtime = "nodejs";
  * For a month (month=YYYY-MM, default the current one) also budgets, card
  * invoices, bills still to pay and income still expected.
  * period=week[&date] or from&to: by purchase day.
+ * `notes`: what the family wrote about the months and weeks in the period.
  */
 export function GET(request: NextRequest) {
   return withMuse(request, async ({ userId }) => {
@@ -28,6 +31,11 @@ export function GET(request: NextRequest) {
     })) as MuseRow[];
     if (period.kind === "range") rows = collapseInstallments(rows);
 
+    // Notes of the month and the week containing the first day, and every period starting inside
+    const first = formatDateOnlyUTC(period.start);
+    const notesFrom = [monthKey(period.start.getUTCFullYear(), period.start.getUTCMonth()), weekKey(first)].sort()[0];
+    const notes = await listNotes(userId, notesFrom, formatDateOnlyUTC(period.end));
+
     const base = {
       period: {
         kind: period.kind,
@@ -36,6 +44,7 @@ export function GET(request: NextRequest) {
         to: formatDateOnlyUTC(period.end),
       },
       ...totals(rows),
+      notes: notes.map(({ kind, start, text, updatedBy }) => ({ kind, start, text, updatedBy })),
     };
     if (period.kind !== "month") return NextResponse.json({ data: base });
 

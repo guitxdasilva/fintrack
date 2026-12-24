@@ -11,6 +11,7 @@ import { formatCurrency } from "@/lib/utils";
 import { useBudget } from "@/modules/dashboard/hooks/useDashboard";
 import { BudgetDialog } from "@/modules/dashboard/components/BudgetDialog";
 import { useCategories } from "@/modules/categories/hooks/useCategories";
+import { MonthNote } from "@/modules/notes/components/PeriodNotes";
 import type { BudgetSummary } from "@/types";
 
 const MONTH_NAMES = [
@@ -86,6 +87,8 @@ export default function BudgetPage() {
           </Button>
         </div>
       </div>
+
+      <MonthNote month={month} year={year} />
 
       {isLoading ? (
         <div className="space-y-4">

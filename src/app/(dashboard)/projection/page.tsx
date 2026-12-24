@@ -21,6 +21,7 @@ import { ProjectionSummary } from "@/modules/projection/components/ProjectionSum
 import { ProjectionTable } from "@/modules/projection/components/ProjectionTable";
 import { CurrentMonthCard } from "@/modules/projection/components/CurrentMonthCard";
 import { CommitmentsCard } from "@/modules/projection/components/CommitmentsCard";
+import { ProjectionNotesCard } from "@/modules/notes/components/PeriodNotes";
 import { hasBalance } from "@/modules/projection/lib/format";
 import { RecurringSuggestions } from "@/modules/recurrence/components/RecurringSuggestions";
 
@@ -165,6 +166,8 @@ export default function ProjectionPage() {
           </Card>
 
           <CommitmentsCard months={data.months} commitments={data.commitments} />
+
+          <ProjectionNotesCard months={data.months} />
 
           <RecurringSuggestions variant="card" />
 
