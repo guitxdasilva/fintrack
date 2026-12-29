@@ -5,25 +5,27 @@ import Image from "next/image";
 import {
   ArrowRight,
   BarChart3,
-  Target,
-  Wallet,
-  PieChart,
-  Zap,
+  Bell,
+  Bot,
+  CalendarClock,
+  CheckCircle2,
+  ChevronRight,
   CreditCard,
-  PiggyBank,
   FileDown,
   FileUp,
-  CheckCircle2,
+  MessageSquareText,
+  PiggyBank,
   Pin,
   Receipt,
-  ArrowUpDown,
-  ChevronRight,
-  SlidersHorizontal,
-  KeyRound,
-  GraduationCap,
-  UserCog,
-  FileText,
-  Tags,
+  Repeat,
+  RotateCcw,
+  ShieldCheck,
+  Smartphone,
+  Target,
+  TrendingUp,
+  Users,
+  Wallet,
+  Zap,
 } from "lucide-react";
 import { ThemeToggle } from "@/common/components/ThemeToggle";
 import {
@@ -72,7 +74,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 sm:py-28 lg:py-36">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-4 py-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-300">
               <Zap className="h-3.5 w-3.5" />
-              Controle financeiro completo
+              Agora com lançamentos pelo WhatsApp
             </div>
 
             <h1 className="mx-auto max-w-4xl text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
@@ -83,8 +85,9 @@ export default function Home() {
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-500 dark:text-gray-400 sm:text-xl leading-relaxed">
-              Registre gastos, acompanhe metas e entenda para onde seu dinheiro
-              vai &mdash; tudo em um só lugar.
+              Lance gastos conversando no WhatsApp, saiba quanto pagar até cada
+              vencimento e veja como ficam os próximos meses &mdash; para você ou
+              para a família toda.
             </p>
 
             <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
@@ -199,6 +202,76 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── Muse ── */}
+        <section className="border-t border-gray-200 dark:border-white/5">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2">
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-violet-500/10 px-3 py-1 text-sm font-medium text-violet-600 dark:text-violet-300">
+                <Bot className="h-3.5 w-3.5" />
+                Integração com o Muse
+              </div>
+              <h2 className="text-3xl font-bold sm:text-4xl">
+                Gastou? É só{" "}
+                <span className="text-indigo-500 dark:text-indigo-400">mandar no WhatsApp</span>
+              </h2>
+              <p className="mt-4 text-gray-500 dark:text-gray-400 leading-relaxed">
+                Conecte o Muse, o assistente de IA da Meta no WhatsApp, e escreva do seu jeito. O Finplanix
+                entende valor, categoria, cartão e parcelas, coloca a compra na fatura certa e avisa no celular de
+                quem divide a conta com você.
+              </p>
+              <ul className="mt-6 space-y-3 text-sm">
+                {[
+                  "Lance, consulte, corrija e exclua sem abrir o app",
+                  "Pergunte quanto gastou ou o que falta pagar até dia 10",
+                  "Ensine uma vez: \u201cBourbon é Mercado\u201d vale para sempre",
+                  "Cada pessoa com o próprio acesso, e cada lançamento com o nome de quem fez",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                    <span className="text-gray-600 dark:text-gray-300">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Illustrative conversation */}
+            <div className="mx-auto w-full max-w-sm rounded-3xl border border-gray-200 dark:border-white/10 bg-[#efeae2] dark:bg-[#0b141a] p-4 shadow-2xl shadow-indigo-500/10">
+              <div className="mb-4 flex items-center gap-3 border-b border-black/5 dark:border-white/10 pb-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500">
+                  <Bot className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white">Muse</p>
+                  <p className="text-xs text-gray-500">conectado ao Finplanix</p>
+                </div>
+              </div>
+              <div className="space-y-2 text-sm">
+                {[
+                  { me: true, text: "gastei 52,90 no mercado no nubank" },
+                  { me: false, text: "Lancei R$ 52,90 em Mercado, no Nubank (fatura de janeiro). ✅" },
+                  { me: true, text: "comprei uma tv de 2.400 em 10x no inter" },
+                  { me: false, text: "Pronto: 10x de R$ 240,00 em Eletrônicos, no Inter, de fevereiro a novembro." },
+                  { me: true, text: "o que tenho pra pagar até dia 10?" },
+                  { me: false, text: "Até dia 10: R$ 1.874,30 — fatura Nubank (dia 5) e internet (dia 10)." },
+                ].map((m, i) => (
+                  <div key={i} className={`flex ${m.me ? "justify-end" : "justify-start"}`}>
+                    <p
+                      className={`max-w-[85%] rounded-lg px-3 py-2 shadow-sm ${
+                        m.me
+                          ? "bg-[#d9fdd3] text-gray-900 dark:bg-[#005c4b] dark:text-white"
+                          : "bg-white text-gray-900 dark:bg-[#202c33] dark:text-white"
+                      }`}
+                    >
+                      {m.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-center text-[11px] text-gray-500">Conversa ilustrativa</p>
+            </div>
+          </div>
+        </section>
+
         {/* ── Features Grid ── */}
         <section className="border-t border-gray-200 dark:border-white/5">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
@@ -216,75 +289,67 @@ export default function Home() {
               {[
                 {
                   icon: BarChart3,
-                  title: "Dashboard Interativo",
+                  title: "Dashboard do mês",
                   description:
-                    "Saldo, receitas vs despesas, gráfico de categorias com detalhamento por clique e visão mensal completa.",
+                    "Receitas, despesas, pago e pendente em cards que abrem os lançamentos de cada um, mais gastos por categoria.",
                   color: "text-indigo-500 dark:text-indigo-400",
                   bg: "bg-indigo-500/10",
-                  border: "group-hover:border-indigo-500/20",
                 },
                 {
-                  icon: Wallet,
-                  title: "Transações Completas",
+                  icon: CalendarClock,
+                  title: "Contas a pagar",
                   description:
-                    "Receitas e despesas com filtros avançados, importação de extratos bancários (CSV/PDF), exportação CSV e PDF e ações em massa.",
+                    "Faturas, fixas e boletos por data de vencimento, com quanto pagar até cada dia e o que está atrasado.",
+                  color: "text-rose-500 dark:text-rose-400",
+                  bg: "bg-rose-500/10",
+                },
+                {
+                  icon: TrendingUp,
+                  title: "Projeção dos próximos meses",
+                  description:
+                    "Parcelas e fixas já comprometidas, estimativa dos gastos variáveis e o saldo previsto no fim de cada mês.",
                   color: "text-emerald-500 dark:text-emerald-400",
                   bg: "bg-emerald-500/10",
-                  border: "group-hover:border-emerald-500/20",
                 },
                 {
                   icon: CreditCard,
-                  title: "Cartões de Crédito e Débito",
+                  title: "Cartões e faturas",
                   description:
-                    "Gerencie seus cartões com limite, bandeira, dia de fechamento, acompanhe faturas e pague a fatura inteira com um clique.",
+                    "Dia de fechamento e vencimento: cada compra cai na fatura certa, e você paga a fatura inteira com um toque.",
                   color: "text-violet-500 dark:text-violet-400",
                   bg: "bg-violet-500/10",
-                  border: "group-hover:border-violet-500/20",
                 },
                 {
                   icon: PiggyBank,
-                  title: "Orçamento por Categoria",
+                  title: "Orçamento com alertas",
                   description:
-                    "Defina limites de gasto por categoria e acompanhe o progresso com barras visuais e alertas.",
+                    "Limite por categoria e aviso no celular quando chegar a 50%, 80% e 100% do orçamento.",
                   color: "text-amber-500 dark:text-amber-400",
                   bg: "bg-amber-500/10",
-                  border: "group-hover:border-amber-500/20",
                 },
                 {
-                  icon: PieChart,
-                  title: "Categorias Personalizáveis",
+                  icon: Wallet,
+                  title: "Transações completas",
                   description:
-                    "Organize gastos com categorias customizáveis, ícones e cores. Clique para ver detalhes.",
-                  color: "text-purple-500 dark:text-purple-400",
-                  bg: "bg-purple-500/10",
-                  border: "group-hover:border-purple-500/20",
+                    "Fixas, parceladas, estornos, filtros, ações em massa, importação de extratos e exportação em CSV e PDF.",
+                  color: "text-blue-500 dark:text-blue-400",
+                  bg: "bg-blue-500/10",
+                },
+                {
+                  icon: MessageSquareText,
+                  title: "Comentários",
+                  description:
+                    "Anote o que explica os números de um mês ou semana, como \u201cdezembro: presentes de Natal\u201d.",
+                  color: "text-cyan-500 dark:text-cyan-400",
+                  bg: "bg-cyan-500/10",
                 },
                 {
                   icon: Target,
-                  title: "Metas Financeiras",
+                  title: "Metas",
                   description:
-                    "Defina objetivos de economia e acompanhe seu progresso em tempo real com barras visuais.",
-                  color: "text-blue-500 dark:text-blue-400",
-                  bg: "bg-blue-500/10",
-                  border: "group-hover:border-blue-500/20",
-                },
-                {
-                  icon: KeyRound,
-                  title: "Segurança & Recuperação",
-                  description:
-                    "Recuperação de senha via email, edição de perfil e exclusão de conta segura.",
-                  color: "text-rose-500 dark:text-rose-400",
-                  bg: "bg-rose-500/10",
-                  border: "group-hover:border-rose-500/20",
-                },
-                {
-                  icon: GraduationCap,
-                  title: "Tour Guiado",
-                  description:
-                    "Onboarding interativo no primeiro acesso que apresenta todas as funcionalidades do app.",
-                  color: "text-cyan-500 dark:text-cyan-400",
-                  bg: "bg-cyan-500/10",
-                  border: "group-hover:border-cyan-500/20",
+                    "Defina objetivos de economia, com prazo, e acompanhe quanto falta para chegar lá.",
+                  color: "text-purple-500 dark:text-purple-400",
+                  bg: "bg-purple-500/10",
                 },
               ].map((feature) => (
                 <div
@@ -321,61 +386,18 @@ export default function Home() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                {
-                  icon: Pin,
-                  label: "Despesas fixas",
-                  detail: "Marque gastos recorrentes",
-                },
-                {
-                  icon: Receipt,
-                  label: "Parcelas",
-                  detail: "Acompanhe compras parceladas",
-                },
-                {
-                  icon: ArrowUpDown,
-                  label: "Ações em massa",
-                  detail: "Selecione e edite várias de uma vez",
-                },
-                {
-                  icon: FileDown,
-                  label: "Exportar CSV & PDF",
-                  detail: "Relatórios completos para download",
-                },
-                {
-                  icon: FileUp,
-                  label: "Importar extratos",
-                  detail: "Nubank, Inter e outros bancos",
-                },
-                {
-                  icon: Tags,
-                  label: "Auto-categorização",
-                  detail: "Categorias detectadas na importação",
-                },
-                {
-                  icon: FileText,
-                  label: "Pagar fatura",
-                  detail: "Marque toda a fatura como paga",
-                },
-                {
-                  icon: CheckCircle2,
-                  label: "Pago / Pendente",
-                  detail: "Controle o status de cada gasto",
-                },
-                {
-                  icon: SlidersHorizontal,
-                  label: "Filtros avançados",
-                  detail: "Cartão, status, pagamento e tipo",
-                },
-                {
-                  icon: CreditCard,
-                  label: "Faturas de cartão",
-                  detail: "Agrupadas por dia de fechamento",
-                },
-                {
-                  icon: UserCog,
-                  label: "Perfil & configurações",
-                  detail: "Edite seu nome, email e senha",
-                },
+                { icon: Pin, label: "Despesas fixas", detail: "Repetem sozinhas todo mês" },
+                { icon: Receipt, label: "Parcelas", detail: "Uma por mês, na fatura certa" },
+                { icon: RotateCcw, label: "Estornos", detail: "Reduzem o gasto, não viram receita" },
+                { icon: Repeat, label: "Recorrências", detail: "O app sugere o que tornar fixo" },
+                { icon: FileUp, label: "Importar extratos", detail: "CSV ou PDF de 8 bancos" },
+                { icon: FileDown, label: "Exportar CSV e PDF", detail: "Relatórios para download" },
+                { icon: Bell, label: "Notificações", detail: "Alertas e resumo da semana" },
+                { icon: Smartphone, label: "Instale no celular", detail: "Funciona como um app" },
+                { icon: Users, label: "Para a família", detail: "Cada lançamento com o autor" },
+                { icon: CheckCircle2, label: "Pago e pendente", detail: "Saiba o que já saiu da conta" },
+                { icon: ShieldCheck, label: "Conta protegida", detail: "Email confirmado e senha segura" },
+                { icon: Bot, label: "Ajuda passo a passo", detail: "Guia de cada tela e do Muse" },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -410,19 +432,19 @@ export default function Home() {
                   step: "01",
                   title: "Crie sua conta",
                   description:
-                    "Cadastro rápido e gratuito. Sem cartão de crédito necessário.",
+                    "Cadastro gratuito: confirme o email e pronto.",
                 },
                 {
                   step: "02",
-                  title: "Configure suas categorias",
+                  title: "Informe saldo e cartões",
                   description:
-                    "Personalize categorias, defina orçamentos e cadastre seus cartões.",
+                    "Com o saldo e o fechamento de cada cartão, o app calcula faturas, vencimentos e projeção.",
                 },
                 {
                   step: "03",
-                  title: "Acompanhe tudo",
+                  title: "Lance do seu jeito",
                   description:
-                    "Registre transações e veja seu dashboard com gráficos em tempo real.",
+                    "Pelo app ou mandando mensagem para o Muse no WhatsApp.",
                 },
               ].map((item, i) => (
                 <div key={item.step} className="relative text-center">
@@ -485,9 +507,17 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <Image src="/finplanix_name_icon.png" alt="Finplanix" width={160} height={40} className="h-10 w-auto" />
             </div>
-            <p className="text-sm text-gray-400 dark:text-gray-500">
-              &copy; 2026 Finplanix. Feito com Next.js, TypeScript e Tailwind CSS.
-            </p>
+            <div className="flex flex-col items-center gap-1 sm:items-end">
+              <Link
+                href="/privacidade"
+                className="text-sm text-gray-500 dark:text-gray-400 transition-colors hover:text-gray-900 dark:hover:text-white"
+              >
+                Política de privacidade
+              </Link>
+              <p className="text-sm text-gray-400 dark:text-gray-500">
+                &copy; 2026 Finplanix. Feito com Next.js, TypeScript e Tailwind CSS.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
