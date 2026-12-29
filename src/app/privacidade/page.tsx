@@ -3,10 +3,10 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade - Finplanix",
-  description: "Como o Finplanix trata seus dados, inclusive as mensagens recebidas pelo WhatsApp.",
+  description: "Como o Finplanix trata seus dados, inclusive quando você usa o Muse no WhatsApp.",
 };
 
-const UPDATED_AT = "27 de novembro de 2026";
+const UPDATED_AT = "29 de dezembro de 2026";
 
 export default function PrivacyPage() {
   const contact = process.env.PRIVACY_CONTACT_EMAIL || process.env.SMTP_EMAIL;
@@ -35,29 +35,42 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold">2. Dados que coletamos</h2>
           <ul className="list-disc space-y-1 pl-6">
             <li>
-              <strong>Conta:</strong> nome, e-mail e senha (guardada apenas como hash).
+              <strong>Conta:</strong> nome, e-mail (confirmado no cadastro) e senha, guardada apenas como hash.
             </li>
             <li>
-              <strong>Dados financeiros que você cadastra:</strong> transações, categorias, cartões, metas e saldo.
+              <strong>Dados financeiros que você cadastra:</strong> transações, categorias, cartões, orçamentos,
+              metas, saldo e comentários sobre meses e semanas.
             </li>
             <li>
-              <strong>WhatsApp (opcional):</strong> o número que você vincula nas configurações e o texto das
-              mensagens que você envia ao número do Finplanix.
+              <strong>Muse (opcional):</strong> o nome de cada token que você cria, a data do último uso e os
+              lançamentos, correções e regras de categoria enviados por ele, com o nome de quem os fez. O token é
+              guardado apenas como hash e é mostrado uma única vez, na criação.
+            </li>
+            <li>
+              <strong>Notificações (opcional):</strong> o endereço de notificação de cada aparelho que você ativa, o
+              nome do aparelho e quais avisos ele recebe.
             </li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">3. Como usamos o WhatsApp</h2>
+          <h2 className="text-xl font-semibold">3. Como funciona o Muse</h2>
           <p>
-            Quando você vincula seu número, as mensagens de texto que você envia ao Finplanix são recebidas pela
-            API oficial do WhatsApp Business (Meta) e convertidas em lançamentos na sua conta. Guardamos o texto
-            de cada mensagem para evitar lançamentos duplicados, permitir desfazer e mostrar as mensagens que não
-            foram entendidas. Mensagens de números não vinculados a uma conta são descartadas.
+            O Muse é o assistente de inteligência artificial da Meta no WhatsApp. Se você decidir conectá-lo, cria
+            um token em Configurações e o cadastra no Muse pelo link seguro que ele oferece. A partir daí, o Muse
+            acessa a sua conta pela nossa API para fazer o que você pedir: lançar, consultar, corrigir ou excluir
+            transações, ler e escrever comentários e ensinar regras de categoria.
           </p>
           <p>
-            Só enviamos mensagens em resposta às suas, para confirmar ou explicar um lançamento. Não enviamos
-            propaganda. Você pode desvincular o número a qualquer momento em Configurações.
+            Para responder às suas perguntas, o Muse recebe os dados necessários, como lançamentos, totais e
+            contas a pagar do período consultado. As conversas e esses dados passam a ser tratados também pela
+            Meta, conforme a política de privacidade da Meta e do WhatsApp. O Finplanix não lê as suas conversas
+            com o Muse: recebe apenas os pedidos que ele envia à API. De cada lançamento recebido, guardamos uma
+            identificação e um resumo (descrição e valor) para não registrar o mesmo gasto duas vezes.
+          </p>
+          <p>
+            Lançamentos feitos pelo Muse entram marcados para revisão. Você pode revogar um token a qualquer
+            momento em Configurações: o acesso é cortado na hora, e o que já foi lançado continua na sua conta.
           </p>
         </section>
 
@@ -65,9 +78,9 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold">4. Compartilhamento</h2>
           <p>
             Não vendemos nem compartilhamos seus dados para publicidade. Usamos apenas os provedores necessários
-            para o funcionamento do serviço: hospedagem e banco de dados, envio de e-mails de recuperação de senha
-            e a Meta, para o canal de WhatsApp. O tratamento das mensagens pela Meta segue a política de
-            privacidade do WhatsApp.
+            para o funcionamento do serviço: hospedagem e banco de dados, envio de e-mails (confirmação de cadastro
+            e recuperação de senha) e o serviço de notificações do seu navegador. Quando você conecta o Muse, ele
+            acessa os dados da sua conta nos limites descritos acima.
           </p>
         </section>
 
@@ -75,7 +88,9 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold">5. Retenção e exclusão</h2>
           <p>
             Seus dados ficam guardados enquanto sua conta existir. Ao excluir a conta em Configurações, todos os
-            dados (inclusive mensagens do WhatsApp) são apagados de forma permanente.
+            dados, inclusive tokens do Muse, aparelhos de notificação e registros de lançamentos por mensagem, são
+            apagados de forma permanente. O que já foi enviado ao Muse durante as conversas segue as regras de
+            retenção da Meta.
           </p>
         </section>
 
