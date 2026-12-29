@@ -120,9 +120,8 @@ cp .env.example .env
 DATABASE_URL="postgresql://user:password@localhost:5432/finplanix?schema=public"
 
 # NEXTAUTH
-NEXTAUTH_SECRET="sua-chave-secreta-aqui"
+AUTH_SECRET="sua-chave-secreta-aqui"
 NEXTAUTH_URL="http://localhost:3000"
-AUTH_TRUST_HOST=true
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
 # EMAIL (Gmail SMTP — confirmação de cadastro e recuperação de senha)
