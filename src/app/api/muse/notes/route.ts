@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { formatDateOnlyUTC, isDateOnlyString, todayInBrazil } from "@/lib/dates";
-import { withMuse } from "@/lib/muse/auth";
-import { parsePeriod } from "@/lib/muse/period";
-import { NOTE_MAX_LENGTH, monthKey, normalizeStart, weekKey } from "@/lib/notes";
-import { addNote, listNotes } from "@/lib/notes-data";
+import { withMuse } from "@/modules/muse/server/auth";
+import { parsePeriod } from "@/modules/muse/domain/period";
+import { NOTE_MAX_LENGTH, monthKey, normalizeStart, weekKey } from "@/modules/notes/domain/notes";
+import { addNote, listNotes } from "@/modules/notes/server/notes-data";
 
 export const runtime = "nodejs";
 

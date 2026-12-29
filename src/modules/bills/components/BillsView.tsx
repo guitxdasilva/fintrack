@@ -13,7 +13,7 @@ import { EmptyState } from "@/common/components/ui/empty-state";
 import { Skeleton } from "@/common/components/ui/skeleton";
 import type { MonthValue } from "@/common/components/MonthNavigator";
 import { errorMessage } from "@/lib/api-client";
-import { billCheckpoints, type Bill } from "@/lib/bills";
+import { billCheckpoints, type Bill } from "../domain/bills";
 import { cn, formatCurrency } from "@/lib/utils";
 import { usePayInvoice } from "@/modules/cards/hooks/useCards";
 import { useSetTransactionsPaid } from "@/modules/transactions/hooks/useTransactions";

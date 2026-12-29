@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
-import type { Projection } from "@/lib/projection";
-import type { Commitments } from "@/lib/commitments";
+import type { Projection } from "@/modules/projection/domain/projection";
+import type { Commitments } from "@/modules/projection/domain/commitments";
 import type { BudgetData, DashboardData } from "@/types";
 
 export function useDashboard(month: number, year: number) {

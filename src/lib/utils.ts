@@ -33,7 +33,7 @@ export function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export const DESCRIPTION_MAX_LENGTH = 40;
+const DESCRIPTION_MAX_LENGTH = 40;
 
 export function truncateText(text: string, max = DESCRIPTION_MAX_LENGTH): string {
   return text.length > max ? text.slice(0, max) + "…" : text;

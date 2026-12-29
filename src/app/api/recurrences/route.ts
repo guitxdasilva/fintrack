@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { describeSuggestions, findRecurringSuggestions } from "@/lib/recurrence/server";
+import { auth } from "@/modules/auth/server/auth";
+import { describeSuggestions, findRecurringSuggestions } from "@/modules/recurrence/server/recurrence";
 
 /** Transactions that look recurring but aren't fixed yet. */
 export async function GET() {

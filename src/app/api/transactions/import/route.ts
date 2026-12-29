@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { getParser } from "@/lib/import";
+import { auth } from "@/modules/auth/server/auth";
+import { getParser } from "@/modules/transactions/import";
 import { parseDateOnly } from "@/lib/dates";
-import type { ParseResult } from "@/lib/import";
-import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
+import type { ParseResult } from "@/modules/transactions/import";
+import { checkBudgetAlertsLater } from "@/modules/notifications/server/budget-alerts";
 
 export async function POST(request: NextRequest) {
   try {

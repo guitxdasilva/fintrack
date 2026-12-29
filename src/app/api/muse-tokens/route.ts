@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
-import { hashMuseToken, newMuseToken } from "@/lib/muse/auth";
+import { hashMuseToken, newMuseToken } from "@/modules/muse/server/auth";
 
 const MAX_TOKENS = 5;
 

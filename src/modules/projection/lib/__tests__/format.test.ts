@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProjectionMonth } from "@/lib/projection";
+import type { ProjectionMonth } from "../../domain/projection";
 import { chartRows, hasBalance, lineValue, shortMonth } from "../format";
 
 const month = (balance: number | null): ProjectionMonth => ({

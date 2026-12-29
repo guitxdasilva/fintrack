@@ -10,8 +10,8 @@ import {
 } from "@/common/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import { cn, formatCurrency } from "@/lib/utils";
-import type { Commitments, CommitmentSeries } from "@/lib/commitments";
-import type { ProjectionMonth } from "@/lib/projection";
+import type { Commitments, CommitmentSeries } from "../domain/commitments";
+import type { ProjectionMonth } from "../domain/projection";
 import { shortMonth } from "../lib/format";
 
 type View = "installments" | "fixed";

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseDateOnly } from "@/lib/dates";
-import { withMuse } from "@/lib/muse/auth";
-import { defaultScope, museEditSchema } from "@/lib/muse/edit";
-import { findByName } from "@/lib/muse/period";
-import { museRowSelect, presentRow, type MuseRow } from "@/lib/muse/present";
-import { normalizePattern } from "@/lib/quick-entry/rules";
-import { SERIES_SCOPES, seriesWhere, type SeriesScope } from "@/lib/transactions/series";
-import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
+import { withMuse } from "@/modules/muse/server/auth";
+import { defaultScope, museEditSchema } from "@/modules/muse/domain/edit";
+import { findByName } from "@/modules/muse/domain/period";
+import { museRowSelect, presentRow, type MuseRow } from "@/modules/muse/domain/present";
+import { normalizePattern } from "@/modules/quick-entry/domain/rules";
+import { SERIES_SCOPES, seriesWhere, type SeriesScope } from "@/modules/transactions/domain/series";
+import { checkBudgetAlertsLater } from "@/modules/notifications/server/budget-alerts";
 
 export const runtime = "nodejs";
 

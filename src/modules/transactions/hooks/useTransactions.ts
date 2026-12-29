@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { invalidateFinancialData, queryKeys } from "@/lib/query-keys";
-import type { SeriesScope } from "@/lib/transactions/series";
+import type { SeriesScope } from "../domain/series";
 import type { PaginationData, Transaction } from "@/types";
 
 interface TransactionListResponse {
@@ -40,7 +40,7 @@ export function useSaveTransaction() {
   });
 }
 
-/** Deletes one transaction, or part of its series (see lib/transactions/series). */
+/** Deletes one transaction, or part of its series (see modules/transactions/domain/series). */
 export function useDeleteTransaction() {
   const queryClient = useQueryClient();
 

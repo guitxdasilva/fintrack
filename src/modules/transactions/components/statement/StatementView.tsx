@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/common/components/ConfirmDialog";
 import { SelectionBar } from "@/common/components/SelectionBar";
 import { useSelection } from "@/common/hooks/useSelection";
 import { errorMessage } from "@/lib/api-client";
-import type { SeriesScope } from "@/lib/transactions/series";
+import type { SeriesScope } from "../../domain/series";
 import { cn, formatCurrency, truncateText } from "@/lib/utils";
 import {
   useDeleteTransaction,

@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatCurrency } from "@/lib/utils";
-import type { ProjectionMonth } from "@/lib/projection";
+import type { ProjectionMonth } from "../domain/projection";
 import {
   PROJECTION_COLORS,
   chartRows,

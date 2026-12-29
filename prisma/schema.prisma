@@ -216,7 +216,7 @@ model Feedback {
 /// A recurring-transaction suggestion the user chose to ignore.
 model RecurrenceDismissal {
   id        String          @id @default(cuid())
-  /// Normalized description (see lib/recurrence/detect.ts → recurrenceKey)
+  /// Normalized description (see modules/recurrence/domain/detect.ts → recurrenceKey)
   key       String
   type      TransactionType
   createdAt DateTime        @default(now())
@@ -254,7 +254,7 @@ model WhatsappMessage {
 /// can have several (e.g. a couple sharing it); a number belongs to one account.
 model WhatsappPhone {
   id        String   @id @default(cuid())
-  /// Digits with country code, as typed (see lib/whatsapp/phone.ts)
+  /// Digits with country code, as typed (see modules/whatsapp/domain/phone.ts)
   phone     String
   /// Canonical form used for lookups (Brazilian mobiles without the ninth digit)
   key       String   @unique

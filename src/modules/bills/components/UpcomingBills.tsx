@@ -7,7 +7,7 @@ import { AlertTriangle, CalendarClock, ChevronRight } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/common/components/ui/card";
 import { Skeleton } from "@/common/components/ui/skeleton";
-import { billCheckpoints } from "@/lib/bills";
+import { billCheckpoints } from "../domain/bills";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useBills } from "../hooks/useBills";
 import { billDate, dueLabel } from "./BillsView";

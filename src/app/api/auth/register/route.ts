@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_CATEGORIES } from "@/lib/default-categories";
-import { sendVerificationEmail } from "@/lib/email-verification";
+import { DEFAULT_CATEGORIES } from "@/modules/categories/domain/default-categories";
+import { sendVerificationEmail } from "@/modules/auth/server/email-verification";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import bcrypt from "bcryptjs";
 import { z } from "zod";

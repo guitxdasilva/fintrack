@@ -1,5 +1,5 @@
 /** Error thrown by `apiFetch`, carrying the API's own message (`{ error }`). */
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(
     message: string,
     public status: number

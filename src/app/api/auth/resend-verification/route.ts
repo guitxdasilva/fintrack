@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { sendVerificationEmail } from "@/lib/email-verification";
+import { sendVerificationEmail } from "@/modules/auth/server/email-verification";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({ email: z.string().email("Email inválido") });

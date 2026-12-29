@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { budgetUsage } from "@/lib/budget";
+import { auth } from "@/modules/auth/server/auth";
+import { budgetUsage } from "@/modules/budget/server/budget";
 
 export async function GET(request: NextRequest) {
   try {

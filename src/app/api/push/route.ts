@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
-import { vapidPublicKey } from "@/lib/push/send";
-import { formatPhone } from "@/lib/whatsapp/phone";
+import { vapidPublicKey } from "@/modules/notifications/server/send";
+import { formatPhone } from "@/modules/whatsapp/domain/phone";
 
 const subscribeSchema = z.object({
   subscription: z.object({

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { withMuse } from "@/lib/muse/auth";
-import { findByName } from "@/lib/muse/period";
-import { normalizePattern } from "@/lib/quick-entry/rules";
+import { withMuse } from "@/modules/muse/server/auth";
+import { findByName } from "@/modules/muse/domain/period";
+import { normalizePattern } from "@/modules/quick-entry/domain/rules";
 
 export const runtime = "nodejs";
 

@@ -4,7 +4,7 @@ import {
   SERIES_SCOPE_LABELS,
   SERIES_SCOPES,
   type SeriesScope,
-} from "@/lib/transactions/series";
+} from "../domain/series";
 import type { Transaction } from "@/types";
 
 /** True for installment purchases and fixed expenses created as a series. */

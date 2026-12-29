@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
 import { dateOnly, daysInMonth } from "@/lib/dates";
 import { z } from "zod";
-import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
+import { checkBudgetAlertsLater } from "@/modules/notifications/server/budget-alerts";
 
 const bulkDuplicateSchema = z.object({
   transactionIds: z.array(z.string()).min(1, "Selecione ao menos uma transação"),

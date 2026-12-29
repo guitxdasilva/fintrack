@@ -13,7 +13,7 @@ import {
 } from "@/common/components/ui/dialog";
 import { errorMessage } from "@/lib/api-client";
 import { roundMoney } from "@/lib/money";
-import { stripInstallmentSuffix } from "@/lib/transactions/series";
+import { stripInstallmentSuffix } from "@/modules/transactions/domain/series";
 import { formatCurrency, formatDate, truncateText } from "@/lib/utils";
 import { useDeleteTransaction } from "@/modules/transactions/hooks/useTransactions";
 import type { Transaction, TransactionType } from "@/types";

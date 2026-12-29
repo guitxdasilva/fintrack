@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loadBills } from "@/lib/bills-data";
-import { billCheckpoints } from "@/lib/bills";
+import { loadBills } from "@/modules/bills/server/bills-data";
+import { billCheckpoints } from "@/modules/bills/domain/bills";
 import { todayInBrazil } from "@/lib/dates";
-import { withMuse } from "@/lib/muse/auth";
-import { parsePeriod } from "@/lib/muse/period";
+import { withMuse } from "@/modules/muse/server/auth";
+import { parsePeriod } from "@/modules/muse/domain/period";
 
 export const runtime = "nodejs";
 

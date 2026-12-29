@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { budgetUsage } from "@/lib/budget";
-import { loadBills } from "@/lib/bills-data";
+import { budgetUsage } from "@/modules/budget/server/budget";
+import { loadBills } from "@/modules/bills/server/bills-data";
 import { formatDateOnlyUTC, todayInBrazil } from "@/lib/dates";
 import { roundMoney, sumMoney } from "@/lib/money";
-import { withMuse } from "@/lib/muse/auth";
-import { parsePeriod, periodWhere } from "@/lib/muse/period";
-import { collapseInstallments, museRowSelect, totals, type MuseRow } from "@/lib/muse/present";
-import { monthKey, weekKey } from "@/lib/notes";
-import { listNotes } from "@/lib/notes-data";
+import { withMuse } from "@/modules/muse/server/auth";
+import { parsePeriod, periodWhere } from "@/modules/muse/domain/period";
+import { collapseInstallments, museRowSelect, totals, type MuseRow } from "@/modules/muse/domain/present";
+import { monthKey, weekKey } from "@/modules/notes/domain/notes";
+import { listNotes } from "@/modules/notes/server/notes-data";
 
 export const runtime = "nodejs";
 

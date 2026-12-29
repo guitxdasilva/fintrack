@@ -1,4 +1,4 @@
-import type { ProjectionMonth } from "@/lib/projection";
+import type { ProjectionMonth } from "../domain/projection";
 
 const SHORT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const LONG = [

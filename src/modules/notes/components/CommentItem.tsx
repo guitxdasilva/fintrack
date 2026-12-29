@@ -14,7 +14,7 @@ import {
 } from "@/common/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/common/components/ConfirmDialog";
 import { errorMessage } from "@/lib/api-client";
-import { NOTE_MAX_LENGTH, type PeriodNoteData } from "@/lib/notes";
+import { NOTE_MAX_LENGTH, type PeriodNoteData } from "../domain/notes";
 import { cn } from "@/lib/utils";
 import { useDeleteNote, useEditNote } from "../hooks/useNotes";
 

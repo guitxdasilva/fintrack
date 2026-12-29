@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const handleIncomingText = vi.fn();
-vi.mock("@/lib/whatsapp/handle", () => ({ handleIncomingText }));
+vi.mock("@/modules/whatsapp/server/handle", () => ({ handleIncomingText }));
 
 const { GET, POST } = await import("../route");
 

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
-import { formatPhone } from "@/lib/whatsapp/phone";
+import { formatPhone } from "@/modules/whatsapp/domain/phone";
 
 function senderName(phone: { label: string | null; phone: string } | null): string | null {
   if (!phone) return null;

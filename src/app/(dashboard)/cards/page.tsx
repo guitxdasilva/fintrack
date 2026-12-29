@@ -18,7 +18,7 @@ import {
 } from "@/common/components/ui/dialog";
 import { CardForm } from "@/modules/cards/components/CardForm";
 import type { Card as CardType } from "@/types";
-import { formatClosingDayDescription } from "@/lib/invoice";
+import { formatClosingDayDescription } from "@/modules/cards/domain/invoice";
 
 export default function CardsPage() {
   const { data: cards = [], isLoading, isError } = useCards();

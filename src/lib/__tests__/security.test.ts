@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getClientIp, rateLimit } from "../rate-limit";
 import { isProtectedPath } from "../routes";
-import { hashToken } from "../tokens";
+import { hashToken } from "@/modules/auth/server/tokens";
 
 describe("rateLimit", () => {
   afterEach(() => {

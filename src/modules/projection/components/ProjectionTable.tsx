@@ -7,7 +7,7 @@ import {
   TableRow,
 } from "@/common/components/ui/table";
 import { cn, formatCurrency } from "@/lib/utils";
-import type { ProjectionMonth } from "@/lib/projection";
+import type { ProjectionMonth } from "../domain/projection";
 import { hasBalance, lineValue, shortMonth, totalIncome } from "../lib/format";
 
 function Money({ value, estimated }: { value: number; estimated?: boolean }) {

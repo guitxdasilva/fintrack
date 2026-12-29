@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { NOTE_MAX_LENGTH } from "@/lib/notes";
-import { deleteNote, updateNote } from "@/lib/notes-data";
+import { auth } from "@/modules/auth/server/auth";
+import { NOTE_MAX_LENGTH } from "@/modules/notes/domain/notes";
+import { deleteNote, updateNote } from "@/modules/notes/server/notes-data";
 
 type Params = { params: Promise<{ id: string }> };
 

@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { formatDateOnlyUTC, todayInBrazil } from "@/lib/dates";
-import { withMuse } from "@/lib/muse/auth";
-import { findCard, museTransactionSchema, toQuickEntry } from "@/lib/muse/entry";
-import { findByName, parsePeriod, periodWhere } from "@/lib/muse/period";
-import { collapseInstallments, museRowSelect, presentRow, totals, type MuseRow } from "@/lib/muse/present";
-import { fold } from "@/lib/quick-entry/fold";
-import { saveQuickEntry, userCards } from "@/lib/quick-entry/save";
-import { sendPush } from "@/lib/push/send";
-import { museSavedPush } from "@/lib/whatsapp/messages";
+import { withMuse } from "@/modules/muse/server/auth";
+import { findCard, museTransactionSchema, toQuickEntry } from "@/modules/muse/domain/entry";
+import { findByName, parsePeriod, periodWhere } from "@/modules/muse/domain/period";
+import { collapseInstallments, museRowSelect, presentRow, totals, type MuseRow } from "@/modules/muse/domain/present";
+import { fold } from "@/modules/quick-entry/domain/fold";
+import { saveQuickEntry, userCards } from "@/modules/quick-entry/server/save";
+import { sendPush } from "@/modules/notifications/server/send";
+import { museSavedPush } from "@/modules/whatsapp/domain/messages";
 
 export const runtime = "nodejs";
 

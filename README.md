@@ -20,21 +20,20 @@
 
 | Feature | Descrição |
 |---------|-----------|
-| 🔐 **Autenticação** | Login e registro seguros com NextAuth.js (JWT + Credentials) |
-| 🔑 **Recuperação de Senha** | Fluxo completo via email (Nodemailer + Gmail SMTP) com token seguro |
-| 📊 **Dashboard** | Visão geral com saldo, gráficos, transações do mês agrupadas por cartão e orçamento |
-| 💸 **Transações** | CRUD com filtros avançados (status, cartão, forma de pagamento, fixa/variável), busca, duplicação em massa, exportação CSV e PDF |
-| 📥 **Importação de Extratos** | Importar transações de CSV ou PDF com suporte a Nubank, Inter e parser genérico. Auto-detecção de categoria por descrição com ajuste individual |
-| 📤 **Exportação PDF** | Relatório em PDF com tabela estilizada, totais, cores por tipo e paginação automática |
-| 💳 **Cartões** | Cartões personalizáveis com dia de fechamento, acompanhamento de faturas e pagamento da fatura inteira com um clique |
-| 💰 **Formas de Pagamento** | Dinheiro, PIX, Cartão, Transferência e Boleto |
-| 🏷️ **Categorias** | Categorias personalizáveis com emojis e cores |
-| 🐷 **Orçamento** | Limites de gastos por categoria com barras de progresso e alertas |
-| 🎯 **Metas** | Acompanhamento de progresso com barras visuais e status automático |
-| ⚙️ **Configurações** | Edição de perfil, redefinição de senha via email e exclusão de conta |
-| 🎓 **Tour Guiado** | Onboarding interativo no primeiro acesso com driver.js (refazer a qualquer momento) |
-| 🌙 **Dark Mode** | Tema claro/escuro com persistência em localStorage |
-| 📱 **Responsivo** | Layout adaptativo para desktop, tablet e mobile |
+| 🔐 **Autenticação** | Login com NextAuth.js (JWT + Credentials), confirmação de email no cadastro e recuperação de senha por link seguro |
+| 📊 **Dashboard** | Resumo do mês em cards clicáveis (receitas, despesas, pago, pendente), contas a vencer, gastos por categoria e comentários |
+| 💸 **Transações** | CRUD com filtros, busca, parcelas, despesas fixas, estornos, duplicação em massa e exportação CSV/PDF |
+| 📥 **Importação de Extratos** | CSV ou PDF do Nubank, Inter e genérico, com categoria sugerida pela descrição |
+| 💳 **Cartões e Faturas** | Dia de fechamento e vencimento, fatura do mês e pagamento da fatura inteira com um clique |
+| 📅 **Contas a Pagar** | Quanto pagar até cada vencimento: faturas e despesas fixas por data |
+| 📈 **Projeção** | Próximos meses com o que já está comprometido (parcelas e fixas), estimativas e saldo previsto |
+| 🐷 **Orçamento** | Limite por categoria com progresso e alertas por notificação ao chegar em 80% e 100% |
+| 💬 **Comentários** | Observações por mês ou semana ("dezembro: presentes de Natal"), com autor |
+| 🔁 **Recorrências** | Detecta gastos que se repetem e sugere cadastrá-los como fixos |
+| 🤖 **Integração com o Muse** | API para o assistente Muse (WhatsApp) lançar, consultar, corrigir e resumir gastos, com um token por pessoa |
+| 🔔 **Notificações Push** | Web Push para alertas de orçamento, resumo semanal e lançamentos feitos pelo Muse |
+| 🎯 **Metas** | Acompanhamento de progresso com status automático |
+| 🌙 **Dark Mode e Mobile** | Tema claro/escuro e layout pensado para o celular |
 
 ## 🛠️ Tech Stack
 
@@ -50,54 +49,54 @@
 | **Testes** | Vitest + GitHub Actions (lint, typecheck, testes em UTC e America/Sao_Paulo, build) |
 | **Deploy** | Vercel |
 
-## 📁 Estrutura do Projeto
+## 🧭 Arquitetura
+
+O código é organizado **por domínio**: cada área do negócio guarda, numa mesma pasta, as telas, os hooks, as regras e o acesso a dados. As regras financeiras ficam em funções puras (`domain/`), sem banco, e são cobertas por testes unitários rodando em UTC e em `America/Sao_Paulo`.
 
 ```
 src/
-├── app/                        # Next.js App Router
-│   ├── (auth)/                 # Login, Registro, Forgot/Reset Password
-│   ├── (dashboard)/            # Páginas protegidas
-│   │   ├── dashboard/          # Visão geral
-│   │   ├── transactions/       # Transações (filtros avançados)
-│   │   ├── categories/         # Categorias
-│   │   ├── cards/              # Cartões
-│   │   ├── budget/             # Orçamento por categoria
-│   │   ├── goals/              # Metas financeiras
-│   │   └── settings/           # Perfil e configurações
-│   └── api/                    # API Routes (REST)
-│       ├── auth/               # Login, registro, forgot/reset password, tour, profile
-│       ├── budget/             # Orçamento por categoria
-│       ├── cards/              # CRUD de cartões + faturas
-│       ├── categories/         # CRUD de categorias
-│       ├── dashboard/          # Dados agregados do dashboard
-│       ├── goals/              # CRUD de metas
-│       └── transactions/       # CRUD, duplicação, importação, exportação CSV/PDF
-├── common/
-│   ├── components/
-│   │   ├── layout/             # Sidebar, Header, PageTitle
-│   │   ├── ui/                 # Componentes shadcn/ui
-│   │   ├── OnboardingTour.tsx  # Tour guiado (driver.js)
-│   │   └── ThemeToggle.tsx     # Alternador de tema
-│   ├── contexts/               # ThemeContext (dark mode)
-│   └── hooks/                  # useDebounce, useMediaQuery, useMobile
-├── lib/
-│   ├── import/                 # Parsers de extrato bancário (Nubank, Inter, Genérico)
-│   └── ...                     # Auth config, Prisma client, email utils, invoice utils
-├── modules/                    # Feature modules
-│   ├── auth/                   # LoginForm, RegisterForm, ForgotPassword, ResetPassword
-│   ├── cards/                  # CardForm
-│   ├── categories/             # CategoryForm
-│   ├── dashboard/              # BalanceCard, ExpenseChart, MonthTransactions, BudgetOverview
-│   ├── goals/                  # GoalCard, GoalForm, GoalProgress
-│   └── transactions/           # TransactionForm, TransactionFilters, TransactionList, ImportDialog
-└── types/                      # TypeScript interfaces e constantes
+├── app/                  # Rotas (páginas e API) — finas: validam, autenticam e chamam o módulo
+├── modules/
+│   ├── transactions/     # Lançamentos, parcelas, séries fixas, estornos e importação de extratos
+│   │   ├── components/   #   UI
+│   │   ├── hooks/        #   TanStack Query
+│   │   ├── domain/       #   Regras puras + testes (refunds, series, schedule, build)
+│   │   └── import/       #   Parsers Nubank, Inter e genérico
+│   ├── cards/            # Faturas e dia de fechamento (domain/invoice)
+│   ├── bills/            # Contas a pagar por vencimento (domain + server)
+│   ├── projection/       # Projeção e compromissos futuros
+│   ├── budget/ balance/ notes/ recurrence/ categories/ goals/
+│   ├── quick-entry/      # Interpretação de texto livre ("mercado 52,90 nubank")
+│   ├── muse/             # API do assistente Muse (token por pessoa)
+│   ├── notifications/    # Web Push: alertas de orçamento e resumo semanal
+│   ├── auth/             # NextAuth, confirmação de email, tokens e templates de email
+│   └── dashboard/ feedback/ whatsapp/
+├── lib/                  # Base compartilhada: prisma, dates, money, mailer, rate-limit
+├── common/               # UI genérica (shadcn/ui, layout, hooks)
+└── types/
 ```
+
+Decisões que valem para o projeto inteiro (datas de calendário às 12:00 UTC, soma de dinheiro com arredondamento em centavos, estornos que reduzem gasto em vez de contar como receita, compra no cartão datada no mês da fatura) estão documentadas em [AGENTS.md](AGENTS.md).
+
+## 🤖 Desenvolvimento com agentes de IA
+
+O repositório é preparado para trabalhar com agentes de código:
+
+- **[AGENTS.md](AGENTS.md)** — guia do projeto para qualquer agente: comandos, estrutura, regras de domínio, fluxo de migração e segurança.
+- **[CLAUDE.md](CLAUDE.md)** — configuração do Claude Code, que importa o AGENTS.md.
+- **[.claude/agents/](.claude/agents/)** — agentes especializados:
+
+| Agente | Papel |
+|--------|-------|
+| `code-reviewer` | Revisa o diff atrás de bugs e de quebras das regras de domínio (datas, dinheiro, estornos, faturas) |
+| `migration-guard` | Escreve migrações Prisma à mão e garante a ordem segura: migrar produção, verificar, só então publicar |
+| `domain-tester` | Escreve testes Vitest para as regras em `modules/*/domain`, cobrindo fuso horário e arredondamento |
 
 ## ⚡ Como Rodar
 
 ### Pré-requisitos
 
-- Node.js 18+
+- Node.js 22+
 - PostgreSQL (ou conta no [Neon](https://neon.tech))
 
 ### Setup
@@ -126,7 +125,7 @@ NEXTAUTH_URL="http://localhost:3000"
 AUTH_TRUST_HOST=true
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
-# EMAIL (Gmail SMTP — necessário para recuperação de senha)
+# EMAIL (Gmail SMTP — confirmação de cadastro e recuperação de senha)
 SMTP_EMAIL="seu-email@gmail.com"
 SMTP_PASSWORD="sua-app-password-gmail"
 ```

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { formatCurrency } from "@/lib/utils";
 import { isDateOnlyString, parseDateOnly } from "@/lib/dates";
-import { refundableAmount } from "@/lib/refunds";
+import { refundableAmount } from "@/modules/transactions/domain/refunds";
 
 const refundSchema = z.object({
   amount: z.number().positive("Valor deve ser positivo"),

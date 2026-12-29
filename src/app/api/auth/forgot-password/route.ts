@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendEmail } from "@/lib/resend";
-import { ResetPasswordEmail } from "@/lib/emails/reset-password";
+import { sendEmail } from "@/lib/mailer";
+import { ResetPasswordEmail } from "@/modules/auth/emails/reset-password";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
-import { hashToken } from "@/lib/tokens";
+import { hashToken } from "@/modules/auth/server/tokens";
 import crypto from "crypto";
 import { z } from "zod";
 

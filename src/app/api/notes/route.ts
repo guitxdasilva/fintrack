@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { isDateOnlyString } from "@/lib/dates";
-import { NOTE_MAX_LENGTH, normalizeStart } from "@/lib/notes";
-import { addNote, listNotes } from "@/lib/notes-data";
+import { NOTE_MAX_LENGTH, normalizeStart } from "@/modules/notes/domain/notes";
+import { addNote, listNotes } from "@/modules/notes/server/notes-data";
 
 /** Comments of the periods starting between `from` and `to` (yyyy-MM-dd). */
 export async function GET(request: NextRequest) {

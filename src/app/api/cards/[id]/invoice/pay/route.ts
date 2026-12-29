@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
-import { getInvoicePeriod } from "@/lib/invoice";
+import { getInvoicePeriod } from "@/modules/cards/domain/invoice";
 import { monthRange } from "@/lib/dates";
 
 export async function POST(

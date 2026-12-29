@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { getCreditCardMonthOffset } from "@/lib/invoice";
+import { getCreditCardMonthOffset } from "@/modules/cards/domain/invoice";
 import { firstOfMonthAfter, isDateOnlyString, parseDateOnly } from "@/lib/dates";
-import { moveToMonth } from "@/lib/transactions/schedule";
+import { moveToMonth } from "@/modules/transactions/domain/schedule";
 import {
   SERIES_SCOPES,
   hasInstallmentSuffix,
@@ -12,8 +12,8 @@ import {
   stripInstallmentSuffix,
   withInstallmentSuffix,
   type SeriesScope,
-} from "@/lib/transactions/series";
-import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
+} from "@/modules/transactions/domain/series";
+import { checkBudgetAlertsLater } from "@/modules/notifications/server/budget-alerts";
 
 const updateTransactionSchema = z.object({
   amount: z.number().positive("Valor deve ser positivo").optional(),

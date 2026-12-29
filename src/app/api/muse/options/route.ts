@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { withMuse } from "@/lib/muse/auth";
+import { withMuse } from "@/modules/muse/server/auth";
 
 export const runtime = "nodejs";
 

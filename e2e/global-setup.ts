@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
-import { DEFAULT_CATEGORIES } from "../src/lib/default-categories";
+import { DEFAULT_CATEGORIES } from "../src/modules/categories/domain/default-categories";
 import { E2E_CARD, E2E_CARD_B, E2E_USER, withDb } from "./fixtures";
 
 /** Wipes the local e2e database and creates the test user. */

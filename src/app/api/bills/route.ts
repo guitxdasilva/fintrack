@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { loadBills } from "@/lib/bills-data";
+import { auth } from "@/modules/auth/server/auth";
+import { loadBills } from "@/modules/bills/server/bills-data";
 
 /** The month's bills by due date: card invoices and other expenses to pay. */
 export async function GET(request: NextRequest) {

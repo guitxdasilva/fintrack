@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { sendEmail } from "@/lib/resend";
-import { feedbackNotificationEmail } from "@/lib/emails/feedback-notification";
+import { sendEmail } from "@/lib/mailer";
+import { feedbackNotificationEmail } from "@/modules/feedback/emails/feedback-notification";
 
 const feedbackSchema = z.object({
   type: z.enum(["BUG", "SUGGESTION", "COMPLIMENT"]),

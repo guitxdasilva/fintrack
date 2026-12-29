@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyEmailToken } from "@/lib/email-verification";
+import { verifyEmailToken } from "@/modules/auth/server/email-verification";
 
 /** The link in the confirmation email: verifies and sends the user to the login page. */
 export async function GET(request: Request) {

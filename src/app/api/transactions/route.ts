@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { dayRange, isDateOnlyString, monthRange, parseDateOnly } from "@/lib/dates";
-import { buildTransactionRows } from "@/lib/transactions/build";
-import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
+import { buildTransactionRows } from "@/modules/transactions/domain/build";
+import { checkBudgetAlertsLater } from "@/modules/notifications/server/budget-alerts";
 
 const createTransactionSchema = z.object({
   amount: z.number().positive("Valor deve ser positivo"),

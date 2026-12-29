@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/api-client";
 import { useCards } from "@/modules/cards/hooks/useCards";
 import { useCategories } from "@/modules/categories/hooks/useCategories";
 import { useSaveTransaction } from "@/modules/transactions/hooks/useTransactions";
-import type { SeriesScope } from "@/lib/transactions/series";
+import type { SeriesScope } from "../domain/series";
 import { SeriesScopePicker, isSeries } from "./SeriesScopePicker";
 import { CalendarIcon, Pin, ShoppingBag, Repeat } from "lucide-react";
 import { format } from "date-fns";
@@ -37,7 +37,7 @@ import {
 import { Calendar } from "@/common/components/ui/calendar";
 import { cn, formatCurrency } from "@/lib/utils";
 import { formatDateOnly } from "@/lib/dates";
-import { monthKey } from "@/lib/transactions/schedule";
+import { monthKey } from "../domain/schedule";
 import type { Transaction, TransactionType, PaymentType } from "@/types";
 import { PAYMENT_TYPE_LABELS, PAYMENT_TYPE_ICONS, PAYMENT_TYPES } from "@/types";
 

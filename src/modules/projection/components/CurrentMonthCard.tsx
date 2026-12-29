@@ -7,8 +7,8 @@ import {
   CardTitle,
 } from "@/common/components/ui/card";
 import { cn, formatCurrency } from "@/lib/utils";
-import type { Commitments } from "@/lib/commitments";
-import type { ProjectionMonth } from "@/lib/projection";
+import type { Commitments } from "../domain/commitments";
+import type { ProjectionMonth } from "../domain/projection";
 import { longMonth, totalIncome } from "../lib/format";
 
 const PARTS = [

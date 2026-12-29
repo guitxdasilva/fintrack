@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { formatDateOnly } from "@/lib/dates";
 import { roundMoney, sumMoney } from "@/lib/money";
-import { totalIncome, totalSpending } from "@/lib/refunds";
+import { totalIncome, totalSpending } from "../domain/refunds";
 import type { Transaction } from "@/types";
 
 export interface StatementGroup {

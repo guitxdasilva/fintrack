@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { applyRecurringSuggestion } from "@/lib/recurrence/server";
+import { auth } from "@/modules/auth/server/auth";
+import { applyRecurringSuggestion } from "@/modules/recurrence/server/recurrence";
 import { recurrenceTargetSchema } from "../schema";
-import { checkBudgetAlertsLater } from "@/lib/push/budget-alerts";
+import { checkBudgetAlertsLater } from "@/modules/notifications/server/budget-alerts";
 
 export async function POST(request: NextRequest) {
   try {

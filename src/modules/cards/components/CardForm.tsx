@@ -25,7 +25,7 @@ import {
 import type { Card } from "@/types";
 import { CLOSING_DAY_TYPE_LABELS } from "@/types";
 import type { ClosingDayType } from "@/types";
-import { getEffectiveClosingDay } from "@/lib/invoice";
+import { getEffectiveClosingDay } from "../domain/invoice";
 
 const ICON_OPTIONS = ["💳", "🏧", "💰", "🪙", "📲", "🔄", "⭐", "🎯", "🏦", "💎"];
 

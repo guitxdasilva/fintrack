@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendWeeklySummaries } from "@/lib/push/weekly-summary";
+import { sendWeeklySummaries } from "@/modules/notifications/server/weekly-summary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

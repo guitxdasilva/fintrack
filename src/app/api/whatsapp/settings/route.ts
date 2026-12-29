@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
-import { formatPhone, isValidPhone, normalizePhone, phoneKey } from "@/lib/whatsapp/phone";
+import { formatPhone, isValidPhone, normalizePhone, phoneKey } from "@/modules/whatsapp/domain/phone";
 
 const MAX_PHONES = 5;
 

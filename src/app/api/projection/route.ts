@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { prisma } from "@/lib/prisma";
 import { monthRange } from "@/lib/dates";
-import { balanceAt } from "@/lib/balance";
-import { PROJECTION_HISTORY_MONTHS, buildProjection } from "@/lib/projection";
-import { buildCommitments } from "@/lib/commitments";
+import { balanceAt } from "@/modules/balance/server/balance";
+import { PROJECTION_HISTORY_MONTHS, buildProjection } from "@/modules/projection/domain/projection";
+import { buildCommitments } from "@/modules/projection/domain/commitments";
 
 const ALLOWED_MONTHS = [3, 6, 12];
 

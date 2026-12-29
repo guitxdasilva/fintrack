@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { authConfig } from "./lib/auth.config";
+import { authConfig } from "@/modules/auth/server/auth.config";
 
 /**
  * Edge-safe middleware – uses the shared auth config (no Prisma).

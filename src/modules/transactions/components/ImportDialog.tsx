@@ -39,8 +39,8 @@ import {
 import { Badge } from "@/common/components/ui/badge";
 import { Separator } from "@/common/components/ui/separator";
 import { formatCurrency, truncateText } from "@/lib/utils";
-import { BANK_OPTIONS } from "@/lib/import/types";
-import { matchCategories } from "@/lib/import/category-matcher";
+import { BANK_OPTIONS } from "../import/types";
+import { matchCategories } from "../import/category-matcher";
 
 interface ParsedTransaction {
   date: string;

@@ -15,7 +15,7 @@ import { Label } from "@/common/components/ui/label";
 import { useOpenSession } from "@/common/hooks/useOpenSession";
 import { errorMessage } from "@/lib/api-client";
 import { formatDateOnly } from "@/lib/dates";
-import { refundableAmount } from "@/lib/refunds";
+import { refundableAmount } from "../../domain/refunds";
 import { cn, formatCurrency, truncateText } from "@/lib/utils";
 import { useRefundTransaction } from "@/modules/transactions/hooks/useTransactions";
 import type { Transaction } from "@/types";

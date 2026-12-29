@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { dismissRecurringSuggestion } from "@/lib/recurrence/server";
+import { auth } from "@/modules/auth/server/auth";
+import { dismissRecurringSuggestion } from "@/modules/recurrence/server/recurrence";
 import { recurrenceTargetSchema } from "../schema";
 
 export async function POST(request: NextRequest) {

@@ -2,7 +2,7 @@ import { AlertTriangle, CalendarClock, Layers, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
-import type { ProjectionMonth } from "@/lib/projection";
+import type { ProjectionMonth } from "../domain/projection";
 import { hasBalance, lineValue, longMonth, shortMonth } from "../lib/format";
 
 function Tile({

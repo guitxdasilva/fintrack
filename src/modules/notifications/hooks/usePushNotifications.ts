@@ -32,7 +32,7 @@ function keyToBytes(base64: string): Uint8Array<ArrayBuffer> {
 }
 
 /** "Android · Chrome", to tell devices apart in the list. */
-export function deviceLabel(userAgent: string): string {
+function deviceLabel(userAgent: string): string {
   const os = /Android/i.test(userAgent)
     ? "Android"
     : /iPhone|iPad/i.test(userAgent)

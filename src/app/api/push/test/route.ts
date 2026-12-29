@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { rateLimit } from "@/lib/rate-limit";
-import { sendPush } from "@/lib/push/send";
+import { sendPush } from "@/modules/notifications/server/send";
 
 /** Sends a test notification to every device of the account. */
 export async function POST() {

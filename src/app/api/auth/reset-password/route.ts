@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { hashToken } from "@/lib/tokens";
+import { hashToken } from "@/modules/auth/server/tokens";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 

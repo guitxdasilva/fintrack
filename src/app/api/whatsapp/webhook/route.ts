@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleIncomingText } from "@/lib/whatsapp/handle";
-import { extractTextMessages, isValidSignature } from "@/lib/whatsapp/webhook";
+import { handleIncomingText } from "@/modules/whatsapp/server/handle";
+import { extractTextMessages, isValidSignature } from "@/modules/whatsapp/domain/webhook";
 
 export const runtime = "nodejs";
 

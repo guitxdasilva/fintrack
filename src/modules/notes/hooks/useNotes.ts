@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
-import type { NoteKind, PeriodNoteData } from "@/lib/notes";
+import type { NoteKind, PeriodNoteData } from "../domain/notes";
 
 /** Comments of the periods starting between `from` and `to` (yyyy-MM-dd). */
 export function useNotes(from: string, to: string) {

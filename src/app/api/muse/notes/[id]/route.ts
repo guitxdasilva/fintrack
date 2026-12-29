@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withMuse } from "@/lib/muse/auth";
-import { NOTE_MAX_LENGTH } from "@/lib/notes";
-import { deleteNote, updateNote } from "@/lib/notes-data";
+import { withMuse } from "@/modules/muse/server/auth";
+import { NOTE_MAX_LENGTH } from "@/modules/notes/domain/notes";
+import { deleteNote, updateNote } from "@/modules/notes/server/notes-data";
 
 export const runtime = "nodejs";
 

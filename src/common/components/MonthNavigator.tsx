@@ -11,7 +11,7 @@ export interface MonthValue {
   year: number;
 }
 
-export function shiftMonth({ month, year }: MonthValue, delta: number): MonthValue {
+function shiftMonth({ month, year }: MonthValue, delta: number): MonthValue {
   const idx = year * 12 + month + delta;
   return { month: ((idx % 12) + 12) % 12, year: Math.floor(idx / 12) };
 }

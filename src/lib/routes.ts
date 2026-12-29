@@ -2,7 +2,7 @@
  * Single source of truth for authenticated page prefixes.
  * Edge-safe (no Node.js imports) – used by the Auth.js `authorized` callback.
  */
-export const PROTECTED_PREFIXES = [
+const PROTECTED_PREFIXES = [
   "/dashboard",
   "/transactions",
   "/categories",

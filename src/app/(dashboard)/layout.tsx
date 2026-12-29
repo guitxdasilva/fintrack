@@ -1,5 +1,5 @@
 import type React from "react";
-import { auth } from "@/lib/auth";
+import { auth } from "@/modules/auth/server/auth";
 import { redirect } from "next/navigation";
 import { AppSidebar } from "@/common/components/layout/Sidebar";
 import {
@@ -11,7 +11,7 @@ import { Separator } from "@/common/components/ui/separator";
 import { DashboardHeader } from "@/common/components/layout/DashboardHeader";
 import { PageTitle } from "@/common/components/layout/PageTitle";
 import { OnboardingTour } from "@/common/components/OnboardingTour";
-import { FeedbackButton } from "@/common/components/FeedbackButton";
+import { FeedbackButton } from "@/modules/feedback/components/FeedbackButton";
 import { ScrollToTop } from "@/common/components/ScrollToTop";
 
 export default async function DashboardLayout({

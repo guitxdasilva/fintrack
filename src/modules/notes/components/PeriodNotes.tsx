@@ -15,7 +15,7 @@ import {
 } from "@/common/components/ui/select";
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
-import { monthKey, weekKey, weekLabel, weeksOfMonth, type NoteKind, type PeriodNoteData } from "@/lib/notes";
+import { monthKey, weekKey, weekLabel, weeksOfMonth, type NoteKind, type PeriodNoteData } from "../domain/notes";
 import { cn } from "@/lib/utils";
 import { useAddNote, useNotes } from "../hooks/useNotes";
 import { CommentItem, CommentText } from "./CommentItem";
@@ -25,7 +25,7 @@ const MONTHS = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
-export const monthName = (month: number, year: number) => `${MONTHS[month]} ${year}`;
+const monthName = (month: number, year: number) => `${MONTHS[month]} ${year}`;
 
 /** Pill toggle ("Todos | Mês | Semanas"). */
 function Segmented<T extends string>({

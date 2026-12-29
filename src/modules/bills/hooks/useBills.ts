@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
-import type { Bill, BillsSummary } from "@/lib/bills";
+import type { Bill, BillsSummary } from "../domain/bills";
 
 export function useBills(month: number, year: number) {
   return useQuery({
