@@ -150,26 +150,11 @@ export default function Home() {
             >
               <CarouselContent className="-ml-4">
                 {[
-                  {
-                    src: "/screenshots/dashboard.png",
-                    alt: "Visão geral das finanças",
-                    label: "Dashboard",
-                  },
-                  {
-                    src: "/screenshots/transactions.png",
-                    alt: "Controle de receitas e despesas",
-                    label: "Transações",
-                  },
-                  {
-                    src: "/screenshots/categories.png",
-                    alt: "Organização personalizada",
-                    label: "Categorias",
-                  },
-                  {
-                    src: "/screenshots/goals.png",
-                    alt: "Acompanhamento de objetivos",
-                    label: "Metas",
-                  },
+                  { src: "/screenshots/dashboard.png", alt: "Resumo do mês em cards clicáveis, vencimentos e comentários", label: "Dashboard" },
+                  { src: "/screenshots/bills.png", alt: "Quanto pagar até cada vencimento: faturas e contas fixas", label: "Contas a pagar" },
+                  { src: "/screenshots/projection.png", alt: "Saldo previsto, compromissos e o resultado de cada mês", label: "Projeção" },
+                  { src: "/screenshots/cards.png", alt: "Faturas por cartão, com fechamento e parcelas", label: "Cartões e faturas" },
+                  { src: "/screenshots/budget.png", alt: "Limites por categoria e quanto ainda resta no mês", label: "Orçamento" },
                 ].map((screenshot) => (
                   <CarouselItem key={screenshot.label} className="pl-4 basis-full">
                     <div className="group relative overflow-hidden rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900/80 shadow-lg shadow-black/5 dark:shadow-black/30 transition-all duration-300 hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-indigo-500/20">

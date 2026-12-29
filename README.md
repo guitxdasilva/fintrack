@@ -139,8 +139,9 @@ npx prisma generate
 # Rode as migrations
 npx prisma migrate dev
 
-# (Opcional) Popule com dados de exemplo
-npx prisma db seed
+# (Opcional) Conta demo com alguns meses de dados — só roda em banco local
+# Login: demo@finplanix.app / demo12345
+npm run seed
 
 # Inicie o servidor de desenvolvimento
 npm run dev
@@ -162,7 +163,7 @@ Acesse [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | ESLint |
 | `npx prisma studio` | Interface visual do banco de dados |
 | `npx prisma migrate dev` | Executar migrations |
-| `npx prisma db seed` | Popular banco com dados demo |
+| `npm run seed` | Conta demo (só em banco local): demo@finplanix.app / demo12345 |
 
 ## 🧪 Testes E2E
 

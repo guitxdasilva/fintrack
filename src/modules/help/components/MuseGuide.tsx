@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Check, Copy, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -48,6 +48,38 @@ const EXAMPLES: { group: string; phrases: string[] }[] = [
   },
 ];
 
+/** Address of this site, as the browser sees it (the public URL in production). */
+const SITE_URL = "https://fintrack-gts.vercel.app";
+function useSiteUrl() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => SITE_URL
+  );
+}
+
+function CopyText({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success("Mensagem copiada");
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      toast.error("Não foi possível copiar. Selecione e copie manualmente.");
+    }
+  }
+
+  return (
+    <Button type="button" variant="outline" size="sm" onClick={copy} className="gap-2">
+      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+      {copied ? "Copiado" : label}
+    </Button>
+  );
+}
+
 function CopyInstructions() {
   const [copied, setCopied] = useState(false);
 
@@ -71,6 +103,9 @@ function CopyInstructions() {
 }
 
 export function MuseGuide() {
+  const site = useSiteUrl();
+  const connectMessage = `Quero conectar o Finplanix (${site}). Vou te enviar um token de acesso: abra uma caixa segura para eu colar. Salve esse token só para o site ${site} e use apenas para falar com ele.`;
+
   return (
     <>
       <p>
@@ -92,8 +127,18 @@ export function MuseGuide() {
           Copie o token que aparece. Ele só é mostrado <strong>uma vez</strong>; se perder, revogue e crie outro.
         </li>
         <li>
-          No WhatsApp, abra a conversa com o Muse e diga que quer conectar o Finplanix. Quando ele oferecer o{" "}
-          <strong>link seguro</strong> para cadastrar a credencial, cole o token lá.
+          No WhatsApp, abra a conversa com o Muse e avise que vai enviar um token, pedindo que ele abra uma{" "}
+          <strong>caixa segura</strong>. Diga também que o token é do site{" "}
+          <strong className="break-all">{site}</strong>, para ele salvar o token só para esse site e não usar em
+          outros lugares. Você pode mandar esta mensagem:
+          <div className="mt-2 space-y-2 rounded-lg border bg-muted/50 p-3">
+            <p className="italic">&ldquo;{connectMessage}&rdquo;</p>
+            <CopyText text={connectMessage} label="Copiar mensagem" />
+          </div>
+          <p className="mt-2">
+            Quando a caixa segura abrir, cole o token <strong>dentro dela</strong>. Nunca cole o token direto na
+            conversa.
+          </p>
         </li>
         <li>
           Toque no botão abaixo e cole as instruções na conversa com o Muse. Elas explicam a ele o endereço do app,
