@@ -13,6 +13,8 @@ model User {
   email         String    @unique
   password      String
   image         String?
+  /// When the user clicked the confirmation link; null blocks sign-in.
+  emailVerified DateTime?
   hasCompletedTour Boolean @default(false)
   /// Balance the user had on `initialBalanceDate` (calendar date, 12:00 UTC).
   /// Transactions on or after that date move it; earlier ones are already in it.
@@ -27,6 +29,7 @@ model User {
   goals          Goal[]
   cards          Card[]
   passwordResets PasswordResetToken[]
+  emailVerifications EmailVerificationToken[]
   feedbacks      Feedback[]
   recurrenceDismissals RecurrenceDismissal[]
   whatsappMessages     WhatsappMessage[]
@@ -177,6 +180,19 @@ model PasswordResetToken {
 
   @@index([token])
   @@index([email])
+}
+
+/// Sign-up confirmation link; only the token's sha256 is stored.
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 enum FeedbackType {

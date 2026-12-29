@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Loader2, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
+import { ResendVerification } from "./ResendVerification";
 import { Input } from "@/common/components/ui/input";
 import {
   Card,
@@ -37,11 +38,25 @@ export function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [unverified, setUnverified] = useState(false);
+
+  // Coming back from the confirmation link (?verify=ok|expired|invalid|error)
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const verify = url.searchParams.get("verify");
+    if (!verify) return;
+    if (verify === "ok") toast.success("Email confirmado! Agora é só entrar.");
+    else if (verify === "expired") toast.error("O link expirou. Entre com seu email e senha para receber outro.");
+    else toast.error("Link de confirmação inválido ou já usado.");
+    url.searchParams.delete("verify");
+    window.history.replaceState(null, "", url);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setFieldErrors({});
+    setUnverified(false);
 
     const result = loginSchema.safeParse({ email, password });
 
@@ -64,6 +79,13 @@ export function LoginForm() {
         redirect: false,
         callbackUrl: "/dashboard",
       });
+
+      if (signInResult?.code === "email_not_verified") {
+        setUnverified(true);
+        setError("Confirme seu email para entrar. Enviamos o link quando você criou a conta.");
+        setLoading(false);
+        return;
+      }
 
       if (signInResult?.error || !signInResult?.ok) {
         setError("Email ou senha incorretos");
@@ -113,6 +135,7 @@ export function LoginForm() {
           {error && (
             <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
               {error}
+              {unverified && <ResendVerification email={email} className="mt-2" />}
             </div>
           )}
 

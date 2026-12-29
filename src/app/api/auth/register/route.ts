@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_CATEGORIES } from "@/lib/default-categories";
+import { sendVerificationEmail } from "@/lib/email-verification";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -32,6 +33,15 @@ export async function POST(request: Request) {
       where: { email },
     });
 
+    if (existingUser && !existingUser.emailVerified) {
+      // Never confirmed: send the link again instead of changing the account
+      await sendVerificationEmail(existingUser).catch((e) => console.error("Error sending verification:", e));
+      return NextResponse.json(
+        { message: "Este email já foi cadastrado e aguarda confirmação. Reenviamos o link.", needsVerification: true },
+        { status: 200 }
+      );
+    }
+
     if (existingUser) {
       return NextResponse.json(
         { error: "Este email já está em uso" },
@@ -56,8 +66,15 @@ export async function POST(request: Request) {
       })),
     });
 
+    try {
+      await sendVerificationEmail(user);
+    } catch (e) {
+      // The account exists; the login screen can resend the link
+      console.error("Error sending verification:", e);
+    }
+
     return NextResponse.json(
-      { message: "Conta criada com sucesso", userId: user.id },
+      { message: "Conta criada. Confirme seu email para entrar.", needsVerification: true },
       { status: 201 }
     );
   } catch (error) {

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Loader2, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { Loader2, Eye, EyeOff, MailCheck } from "lucide-react";
+import { ResendVerification } from "./ResendVerification";
 import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
 import {
@@ -51,7 +51,7 @@ export function RegisterForm() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -89,35 +89,26 @@ export function RegisterForm() {
       return;
     }
 
-    const signInResult = await signIn("credentials", {
-      email: result.data.email,
-      password: result.data.password,
-      redirect: false,
-    });
-
-    if (signInResult?.error) {
-      setLoading(false);
-      setError("Conta criada, mas erro ao fazer login automático");
-      toast.error("Erro ao fazer login automático");
-      return;
-    }
-
-    toast.success("Conta criada com sucesso!");
     setLoading(false);
-    setRedirecting(true);
-    window.location.assign("/dashboard");
+    setSentTo(result.data.email);
   };
 
-  if (redirecting) {
+  if (sentTo) {
     return (
       <Card className="w-full max-w-md border-0 shadow-none bg-transparent">
-        <CardContent className="flex flex-col items-center justify-center py-16 gap-4">
-          <CheckCircle2 className="h-12 w-12 text-emerald-500 animate-in zoom-in duration-300" />
-          <div className="text-center space-y-1">
-            <p className="text-lg font-semibold">Conta criada!</p>
-            <p className="text-sm text-muted-foreground">Redirecionando para o dashboard...</p>
+        <CardContent className="flex flex-col items-center justify-center gap-4 py-12 text-center">
+          <MailCheck className="h-12 w-12 text-emerald-500 animate-in zoom-in duration-300" />
+          <div className="space-y-2">
+            <p className="text-lg font-semibold">Confirme seu email</p>
+            <p className="text-sm text-muted-foreground">
+              Enviamos um link para <strong className="text-foreground">{sentTo}</strong>. Abra o email e
+              toque em &quot;Confirmar meu email&quot; para entrar. Se não encontrar, veja o spam.
+            </p>
           </div>
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <ResendVerification email={sentTo} />
+          <Link href="/login" className="text-sm text-primary hover:underline">
+            Ir para o login
+          </Link>
         </CardContent>
       </Card>
     );
