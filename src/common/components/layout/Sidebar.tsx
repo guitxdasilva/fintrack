@@ -11,6 +11,7 @@ import {
   CreditCard,
   PiggyBank,
   TrendingUp,
+  CircleHelp,
 } from "lucide-react";
 import {
   Sidebar as ShadcnSidebar,
@@ -67,6 +68,12 @@ const navItems = [
     url: "/goals",
     icon: Target,
     tourId: "nav-goals",
+  },
+  {
+    title: "Ajuda",
+    url: "/help",
+    icon: CircleHelp,
+    tourId: "nav-help",
   },
 ];
 

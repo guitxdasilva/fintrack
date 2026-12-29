@@ -27,7 +27,7 @@
 | 💳 **Cartões e Faturas** | Dia de fechamento e vencimento, fatura do mês e pagamento da fatura inteira com um clique |
 | 📅 **Contas a Pagar** | Quanto pagar até cada vencimento: faturas e despesas fixas por data |
 | 📈 **Projeção** | Próximos meses com o que já está comprometido (parcelas e fixas), estimativas e saldo previsto |
-| 🐷 **Orçamento** | Limite por categoria com progresso e alertas por notificação ao chegar em 80% e 100% |
+| 🐷 **Orçamento** | Limite por categoria com progresso e alertas por notificação ao chegar em 50%, 80% e 100% |
 | 💬 **Comentários** | Observações por mês ou semana ("dezembro: presentes de Natal"), com autor |
 | 🔁 **Recorrências** | Detecta gastos que se repetem e sugere cadastrá-los como fixos |
 | 🤖 **Integração com o Muse** | API para o assistente Muse (WhatsApp) lançar, consultar, corrigir e resumir gastos, com um token por pessoa |

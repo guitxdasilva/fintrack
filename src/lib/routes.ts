@@ -11,6 +11,7 @@ const PROTECTED_PREFIXES = [
   "/projection",
   "/goals",
   "/settings",
+  "/help",
 ] as const;
 
 export function isProtectedPath(pathname: string): boolean {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Bot, Check, Copy, KeyRound, Loader2, Plus, Trash2 } from "lucide-react";
@@ -180,7 +181,11 @@ export function MuseSettingsCard() {
 
         <p className="text-xs text-muted-foreground">
           Cada pessoa usa o próprio token, e os lançamentos dela ficam com o nome dela. Nunca mande o token pelo
-          chat: cadastre pelo link seguro que o Muse oferece.
+          chat: cadastre pelo link seguro que o Muse oferece.{" "}
+          <Link href="/help#muse" className="font-medium text-primary hover:underline">
+            Veja o passo a passo
+          </Link>
+          .
         </p>
       </CardContent>
     </Card>

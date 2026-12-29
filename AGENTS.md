@@ -52,6 +52,7 @@ Rules:
 - **Card purchases** are dated on day 1 of their invoice month. `purchaseDate` keeps the real day.
 - **Installments and fixed series** share an `installmentGroupId`. See `modules/transactions/domain/series.ts`.
 - **API routes** follow the same pattern: `auth()`, then a zod schema, then the module call. Responses look like `{ data }` or `{ error }`, with error messages in Portuguese. The Muse routes use `withMuse` (bearer token) instead of a session.
+- **Help page:** user-facing changes update `/help` (`src/modules/help`). New Muse routes also go into `muse-instructions.ts`; a test fails if a route is missing.
 - **UI copy** is Brazilian Portuguese. Code, comments, commits and PRs are in English.
 
 ## Database migrations

@@ -87,6 +87,16 @@ const TOUR_STEPS: DriveStep[] = [
     },
   },
   {
+    element: "[data-tour='nav-help']",
+    popover: {
+      title: "❓ Ajuda",
+      description:
+        "O passo a passo de cada tela e de como conectar o Muse para lançar gastos pelo WhatsApp.",
+      side: "right",
+      align: "start",
+    },
+  },
+  {
     element: "[data-tour='theme-toggle']",
     popover: {
       title: "🌙 Tema",
@@ -109,7 +119,7 @@ const TOUR_STEPS: DriveStep[] = [
     popover: {
       title: "🎉 Tudo Pronto!",
       description:
-        "Você já conhece o Finplanix! Comece adicionando suas categorias, cartões e transações. Boas finanças! 💪",
+        "Você já conhece o Finplanix! Comece informando seu saldo e cadastrando seus cartões. Dúvidas? Veja a Ajuda no menu. Boas finanças! 💪",
     },
   },
 ];

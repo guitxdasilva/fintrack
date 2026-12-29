@@ -21,5 +21,6 @@ export const config = {
     "/projection/:path*",
     "/goals/:path*",
     "/settings/:path*",
+    "/help/:path*",
   ],
 };
